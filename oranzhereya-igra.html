@@ -24,9 +24,13 @@ figcaption span{color:var(--muted);font-size:14px}
 .card p{margin:4px 0 0;font-size:15px}
 .card .text{flex:1;min-width:0}
 .card .art{width:80px;height:80px;flex:none;overflow:visible}
-.card button{min-height:48px;padding:0 12px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:500 16px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer}
-.card button.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px rgb(20 20 28/.16)}.card button.can{background:#ffe6f0;box-shadow:none}
-.row{display:flex;gap:8px;width:100%}.row button{flex:1}
+.card button{position:relative;min-height:56px;padding:0 24px;border:0;background:none;color:#fff;font:500 16px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer;transition:transform .1s ease-out}
+.card button:active{transform:scale(.97)}
+.card button>span{position:relative;white-space:nowrap}.row button>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.card button.ghost,.card button.glow{color:var(--ink)}
+.card button.glow::before{content:'';position:absolute;inset:-6px 0;background:radial-gradient(closest-side,#ffd9e7,#ffecf3 55%,rgb(255 236 243/0))}
+.card button.glow.can::before{background:radial-gradient(closest-side,#ff86b7,#ffb9d5 48%,rgb(255 201 223/0))}
+.row{display:flex;gap:8px;width:100%}.row button{flex:1;padding:0 8px}
 .shop{width:100%}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
 .card .item{padding:0;background:none;color:var(--ink);border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:12px}.card .item .art{width:64px;height:64px}
 .restart{min-height:44px;margin-top:16px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -44,6 +48,7 @@ figcaption span{color:var(--muted);font-size:14px}
 .cell{cursor:pointer;outline:none}.cell .tile{transition:fill .12s}.cell:focus-visible .tile{stroke:var(--ink);stroke-width:1.5;stroke-opacity:.6}
 .plant{cursor:pointer;outline:none}
 .plant:focus-visible .tile{stroke:var(--ink);stroke-width:2.5}
+.gone{opacity:0;animation:gone 1.6s ease-out}@keyframes gone{0%,30%{opacity:1}}
 .aim{transition:opacity .15s}.aim.on{opacity:0}
 .tw{animation:tw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes tw{0%,100%{transform:scale(.45)}50%{transform:scale(1.1)}}
@@ -72,17 +77,20 @@ figcaption span{color:var(--muted);font-size:14px}
 </defs></svg>
 
 <main>
-<div class="phone"><svg id="screen" viewBox="0 0 390 644" role="group" aria-label="Поле оранжереи"></svg><div class="card" id="card" aria-live="polite" aria-atomic="true"></div></div>
+<div class="phone"><svg id="screen" viewBox="0 0 390 561" role="group" aria-label="Поле оранжереи"></svg><div class="card" id="card" aria-live="polite" aria-atomic="true"></div></div>
 <div class="rules"><h1>Как играть</h1><ol>
-<li>Перетащи растение в любую открытую клетку или нажми сначала на него, потом на клетку. Если место занято, растения поменяются. За ход можно пересадить одно. Звезда показывает, где оно зацветёт.</li>
-<li>Каждый ход проходит день. В хороших условиях растение приносит очки и растёт. Если чахнет, через три дня погибнет. Отметка «1 день» значит, что спасать пора сейчас.</li>
-<li>Большое растение отмечено «+50». Нажми на него и отдай в коллекцию: получишь очки, а на месте пунктира откроется новая клетка. Или оставь цвести: оно приносит больше всех, но занимает место.</li>
-<li>Погибшее растение закрывает клетку на один ход.</li>
-<li>Каждый день в случайную пустую клетку садится новое растение. Если места нет, оно ждёт.</li>
-<li>Лишнее растение можно отдать соседке. Это занимает ход, но потерей не считается.</li>
-<li>Когда всем хорошо, можно просто смотреть, как цветёт грядка. Партия не кончается и сохраняется сама.</li>
+<li>Цель: прожить год, от весны до новой весны. Если погибнут шесть растений, партия проиграна. Компост гибелью не считается.</li>
+<li>Цветное растение цветёт, растёт и каждый день приносит очки. Чёрно-белое погибает, на нём видно, сколько дней осталось.</li>
+<li>Нажми на растение или потяни его: на клетках появятся числа. «+3» значит, что после хода грядка будет приносить на 3 очка в день больше, «−1», что на одно меньше. Если клетка занята, растения поменяются.</li>
+<li>У каждого вида есть друзья, они названы в карточке. Если друзья цветут в соседних клетках, сверху, снизу или сбоку, каждый приносит на 2 очка в день больше. Между ними появляется звезда.</li>
+<li>Любое действие занимает день: пересадка, компост, новый сорт, покупка. Пока спасаешь одного, время идёт у всех.</li>
+<li>Большое растение можно сделать вариегатным. Оно останется на месте, станет красивее и будет приносить вдвое больше. Звезда в углу значит, что очков уже хватает.</li>
+<li>Сезон длится двенадцать дней. Летом больше солнца, зимой суше и темнее, и хороших клеток меньше. За три дня до смены на растениях, которым станет плохо, появится отметка, например «до зимы».</li>
+<li>Каждый день появляется новое растение, и почти всегда там, где ему плохо. Без тебя оно погибнет через четыре дня. Если места нет, оно ждёт.</li>
+<li>Любое растение можно пустить на компост. Это занимает ход, зато у погибающих соседей вокруг счёт дней начнётся заново. Так можно потерять одно и спасти сразу нескольких.</li>
+<li>Партия сохраняется сама. После победы можно прожить ещё год с той же грядкой.</li>
 <li>Подросшая алоказия в хороших условиях иногда даёт детку. Росток занимает соседнюю пустую клетку.</li>
-<li>За очки можно купить редкое растение и самой выбрать ему клетку. Оно приносит втрое больше, но чахнет от любого неподходящего условия и живёт без них всего два дня.</li>
+<li>За очки покупаются редкие растения. Редкое приносит вчетверо больше обычного, но в неподходящей клетке погибает за два дня. Его можно посадить и на место другого.</li>
 </ol><p>Чем правее, тем влажнее. Чем выше, тем солнечнее. Стрелка на растении показывает, куда его подвинуть. Если стрелка идёт по диагонали, ему не подходит и солнце, и влага.</p><p>Знаки по краям поля:</p><ul class="signs" id="signs"></ul><button class="restart" id="restart">Начать заново</button></div>
 </main>
 <script>
@@ -105,15 +113,21 @@ const thorn=(x,y,a,l=13,w=2.6,f='#14141c')=>`<path transform="translate(${x.toFi
 
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
 const HUES={
- pink:['#ff5a9d','#ff97c3','#ffc9df','#ffeef5'],
- mint:['#12c299','#5fd9bb','#abeedb','#e6fbf5'],
- aqua:['#17bdb8','#66d6d3','#b2edeb','#e6faf9'],
- lav:['#a07bf2','#c0a5f8','#dccbfd','#f4eeff'],
- sky:['#58a6f7','#93c7fb','#c4e0fd','#edf6ff'],
- orchid:['#e35fd0','#f09ae3','#f9cdf2','#fde8fa'],
- pale:['#9fe6d2','#cdf4e8','#e6faf4','#f2fdf9'],
- white:['#4fcfb0','#c6f2e6','#f8fefc','#cdf1e7'],
+ pink:['#ff3f98','#ff86bf','#ffc2df','#ffecf5'],
+ orange:['#ff7417','#ffa059','#ffcfa6','#fff1e4'],
+ red:['#f5304a','#ff7381','#ffb7bc','#ffebec'],
+ lime:['#93cc00','#bfe83f','#def795','#f5fddb'],
+ blue:['#1c56f7','#6190ff','#adc5ff','#e7eeff'],
+ sky:['#17aef2','#6bcdfa','#b5e6fd','#e9f8ff'],
+ lav:['#9172f5','#b9a3fb','#dacdfe','#f3eeff'],
+ white:['#a9aec6','#dcdfec','#f3f4fa','#d9dcea'],
+ violet:['#b32ff0','#d07cf8','#e7bdfc','#f8eafe'],
+ green:['#0aa866','#58cf9b','#aeebcf','#e6faf0'],
+ teal:['#07aaa6','#59d0cc','#aeebe8','#e6faf9'],
+ pale:['#a9aec6','#e4e6f1','#f6f7fc','#ffffff'],
  ink:['#14141c','#5d5d69','#b4b4be','#e6e6ec']};
+for(const h of Object.keys(HUES))if(h!=='ink')HUES[h+'-v']=[HUES[h][3],HUES[h][3],HUES[h][2],HUES[h][0]];
+let variegated=false;
 const GRADS=Object.entries(HUES).flatMap(([h,c])=>[[h,c],[h+'-ok',c.map(x=>mix(x,'#c9cad1',.66))]]);
 document.getElementById('hues').outerHTML=GRADS.map(([id,c])=>`<radialGradient id="h-${id}" gradientUnits="userSpaceOnUse" cx="0" cy="-4" r="70">${[0,.24,.56,.92].map((o,i)=>`<stop offset="${o}" stop-color="${c[i]}"/>`).join('')}</radialGradient>`).join('');
 const paint=(h,state)=>`url(#h-${state==='bad'?'ink':state==='ok'?h+'-ok':h})`;
@@ -128,6 +142,7 @@ const VEINS=new Map([
 const tone=(h,state)=>state==='bad'?HUES.ink:state==='ok'?HUES[h].map(x=>mix(x,'#c9cad1',.66)):HUES[h];
 /* Лист: форма, тон, угол, размер, глубина, с какого роста виден, отступ от центра, ширина */
 function leaves(state,size,list,{veins=true,ink='#fff'}={}){
+ if(variegated)list=list.map((p,i)=>i%2?[p[0],p[1]+'-v',...p.slice(2)]:p);
  const bad=state==='bad',dead=state==='dead',shown=list.filter(p=>p[5]<=size);
  const put=([sh,,a,k,,,d=8,w=1],t)=>`<g transform="rotate(${a+(bad?10:0)}) translate(0,${-d}) scale(${(k*w*(bad?.76:dead&&sh===HEART?.84:1)).toFixed(3)},${(k*(bad?.88:1)).toFixed(3)})">${t}</g>`;
  if(dead)return `<g filter="url(#ghost)">${shown.filter(p=>p[4]!==FAR&&!(p[0]===HEART&&p[3]<.5)).map(p=>put(p,`<path d="${p[0]}"/>`)).join('')}<circle r="17"/></g>`;
@@ -136,38 +151,52 @@ function leaves(state,size,list,{veins=true,ink='#fff'}={}){
  const draw=p=>{
   if(p[4]===FAR)return put(p,`<g filter="url(#far)" opacity=".5">${fill(p)}</g>`);
   if(p[4]===MID)return put(p,`<g filter="url(#soft)" opacity=".7">${fill(p)}</g>`);
-  return put(p,`<g filter="url(#edge)">${fill(p)}</g>`+(veins?`<path d="${VEINS.get(p[0]).map(vein).join('')}" fill="${ink}" opacity=".85"/>`:''));
+  return put(p,`<g filter="url(#edge)">${fill(p)}</g>`+(veins?`<path d="${VEINS.get(p[0]).map(vein).join('')}" fill="${p[1].endsWith('-v')&&!bad?tone(p[1].slice(0,-2),state)[0]:ink}" opacity=".85"/>`:''));
  };
- return `<g filter="url(#halo)" opacity=".45">${glow}</g>`+shown.filter(p=>p[4]===FAR).map(draw).join('')+`<circle r="${size===1?4:9}" fill="${tone(shown[0][1],state)[0]}" opacity=".7" filter="url(#soft)"/>`+shown.filter(p=>p[4]!==FAR).map(draw).join('');
+ return `<g filter="url(#halo)" opacity=".45">${glow}</g>`+shown.filter(p=>p[4]===FAR).map(draw).join('')+`<circle r="${size===1?4:9}" fill="${tone(shown[0][1].replace('-v',''),state)[0]}" opacity=".7" filter="url(#soft)"/>`+shown.filter(p=>p[4]!==FAR).map(draw).join('');
 }
 const fan=(sh,h,rows)=>rows.map(([a,k,depth,z,d,w])=>[sh,h,a,k,depth,z,d,w]);
 const ring=(sh,h,n,k,from,depth,z,w=1)=>Array.from({length:n},(_,i)=>[sh,h,from+i*360/n+(i%2?5:-4),k*(i%3===1?.95:1),depth,z,2,w]);
 const bloom=(state,h,n,k,x=0,y=0)=>`<g transform="translate(${x},${y})">${leaves(state,3,ring(PETAL,h,n,k,0,NEAR,1,.85),{veins:false})}</g>`;
 const PLANTS={
- croton:{ru:'Кротон',l:3,h:3,draw:(s,z=3)=>leaves(s,z,[...fan(LANCE,'lav',[[30,1,FAR,3,2,1.4],[250,1,FAR,3,2,1.4],[-74,.92,NEAR,2,2,1.45],[70,.98,NEAR,1,2,1.45],[142,.9,NEAR,2,2,1.45],[212,.96,NEAR,1,2,1.45],[-4,1.06,NEAR,1,2,1.45]])])},
- caladium:{ru:'Каладиум',l:2,h:3,draw:(s,z=3)=>leaves(s,z,fan(HEART,'pink',[[-4,.8,FAR,3,11,.9],[122,.8,FAR,3,11,.9],[-56,.88,NEAR,2,11,.84],[58,.94,NEAR,1,11,.84],[186,.88,NEAR,1,11,.84]]))},
- caladiumW:{ru:'Белый каладиум',l:1,h:3,draw:(s,z=3)=>leaves(s,z,fan(HEART,'white',[[-26,.78,FAR,3,11],[92,.78,FAR,3,11],[-90,.8,NEAR,2,12,.8],[132,.7,NEAR,3,12,.8],[200,.84,NEAR,1,12,.8],[24,.96,NEAR,1,11,.84]]),{ink:s==='bad'?'#fff':'#7fd6c0'})},
- alocasia:{ru:'Алоказия',l:2,h:3,draw:(s,z=3)=>leaves(s,z,fan(HEART,'aqua',[[-30,.8,FAR,3,9,.76],[120,.78,FAR,3,9,.76],[-66,.6,NEAR,2,13,.8],[124,.56,NEAR,3,13,.8],[214,.84,NEAR,1,11,.74],[32,1.02,NEAR,1,9,.76]]))},
- ficus:{ru:'Фикус',l:2,h:2,draw:(s,z=3)=>leaves(s,z,fan(PETAL,'mint',[[-78,.96,NEAR,2,2],[102,1,NEAR,2,2],[196,1,NEAR,1,2],[14,1.04,NEAR,1,2]]))},
- cactus:{ru:'Кактус',l:3,h:1,draw:(s,z=3)=>{
-  const R=s==='bad'?48:58,c=tone('mint',s),n=z===1?6:9,line=s==='dead'?'#14141c':c[0];
+ croton:{ru:'Кротон',l:[3,3],h:[2,3],draw:(s,z=3)=>leaves(s,z,[...fan(LANCE,'orange',[[30,1,FAR,3,2,1.4],[250,1,FAR,3,2,1.4],[-74,.92,NEAR,2,2,1.45],[70,.98,NEAR,1,2,1.45],[142,.9,NEAR,2,2,1.45],[212,.96,NEAR,1,2,1.45],[-4,1.06,NEAR,1,2,1.45]])])},
+ caladium:{ru:'Каладиум',l:[2,2],h:[2,3],draw:(s,z=3)=>leaves(s,z,fan(HEART,'pink',[[-4,.8,FAR,3,11,.9],[122,.8,FAR,3,11,.9],[-56,.88,NEAR,2,11,.84],[58,.94,NEAR,1,11,.84],[186,.88,NEAR,1,11,.84]]))},
+ caladiumW:{ru:'Белый каладиум',l:[1,2],h:[3,3],draw:(s,z=3)=>leaves(s,z,fan(HEART,'white',[[-26,.78,FAR,3,11],[92,.78,FAR,3,11],[-90,.8,NEAR,2,12,.8],[132,.7,NEAR,3,12,.8],[200,.84,NEAR,1,12,.8],[24,.96,NEAR,1,11,.84]]),{ink:s==='bad'?'#fff':'#9aa0bd'})},
+ alocasia:{ru:'Алоказия',l:[2,3],h:[3,3],draw:(s,z=3)=>leaves(s,z,fan(HEART,'blue',[[-30,.8,FAR,3,9,.76],[120,.78,FAR,3,9,.76],[-66,.6,NEAR,2,13,.8],[124,.56,NEAR,3,13,.8],[214,.84,NEAR,1,11,.74],[32,1.02,NEAR,1,9,.76]]))},
+ ficus:{ru:'Фикус',l:[2,3],h:[2,2],draw:(s,z=3)=>leaves(s,z,fan(PETAL,'lime',[[-78,.96,NEAR,2,2],[102,1,NEAR,2,2],[196,1,NEAR,1,2],[14,1.04,NEAR,1,2]]))},
+ cactus:{ru:'Кактус',l:[3,3],h:[1,1],draw:(s,z=3)=>{
+  const R=s==='bad'?48:58,c=tone('sky',s),n=z===1?6:9,line=s==='dead'?'#14141c':c[0];
   const spines=Array.from({length:n},(_,i)=>`<g transform="rotate(${20+i*360/n}) translate(0,${-R+2})">${[-28,0,28].map(t=>`<path transform="rotate(${t})" d="M-1,2L0,-14L1,2Z" fill="${line}"/>`).join('')}</g>`).join('');
   const ribs=(f,extra='')=>`<path d="${Array.from({length:9},(_,i)=>{const a=(i*40)*Math.PI/180,b=a+.22,q=(t,l)=>[Math.sin(t)*l,-Math.cos(t)*l];const [x0,y0]=q(a,12),[cx,cy]=q(b,R*.6),[x1,y1]=q(a,R-3);return vein([x0,y0,cx,cy,x1,y1,1.2].map(v=>+v.toFixed(1)));}).join('')}" fill="${f}" ${extra}/>`;
   if(s==='dead')return `<g filter="url(#ghost)">${spines}<path d="M${Array.from({length:9},(_,i)=>{const p=(t,l)=>`${(Math.sin(t)*l).toFixed(1)},${(-Math.cos(t)*l).toFixed(1)}`,a=i*Math.PI/4.5;return `${i?'':p(a,R-8)}Q${p(a+.35,R+14)} ${p(a+Math.PI/4.5,R-8)}`;}).join('')}Z"/></g>`;
-  const paintC=paint('mint',s),body=`<circle r="${R}" fill="${paintC}"/>`;
-  return `<g filter="url(#halo)" opacity=".45">${body}</g>${spines}<g filter="url(#edge)">${body}</g>${ribs('#fff','opacity=".55" filter="url(#soft)" stroke="#fff" stroke-width="3"')}${ribs('#fff','opacity=".9"')}`+(s!=='bad'&&z>1?bloom(s,'pale',7,.4):'');}},
- echeveria:{ru:'Эхеверия',l:3,h:1,draw:(s,z=3)=>leaves(s,z,[...ring(PETAL,'pink',8,1.04,22,FAR,3,.95),...ring(PETAL,'pink',8,.94,0,MID,2,.95),...ring(PETAL,'pink',7,.68,20,NEAR,1,.95),...ring(PETAL,'pink',5,.36,46,NEAR,1,.95)],{veins:false})},
- princess:{ru:'Филодендрон Розовая принцесса',l:2,h:3,rare:80,draw:(s,z=3)=>leaves(s,z,fan(HEART,'orchid',[[45,.8,FAR,3,11],[225,.8,FAR,3,11],[-84,.78,NEAR,2,13,.76],[96,.8,NEAR,2,13,.76],[186,.84,NEAR,1,13,.76],[6,.96,NEAR,1,11,.8]]))},
- ariocarpus:{ru:'Ариокарпус',l:3,h:1,rare:120,draw:(s,z=3)=>leaves(s,z,[...ring(LANCE,'aqua',8,1.04,20,MID,2,1.2),...ring(LANCE,'aqua',7,.78,0,NEAR,1,1.3)],{veins:false})+(s==='good'||s==='ok'?bloom(s,'pale',8,.38):'')},
- monstera:{ru:'Монстера Альбо',l:2,h:2,rare:160,draw:(s,z=3)=>leaves(s,z,[...fan(WAVY,'mint',[[0,.9,FAR,3],[120,.86,FAR,3]]),...fan(WAVY,'pale',[[182,.74,NEAR,2,13,.9]]),...fan(WAVY,'mint',[[-62,.9,NEAR,1,11,.86],[56,.96,NEAR,1,10,.86]])])},
- anthurium:{ru:'Антуриум хрустальный',l:1,h:3,rare:200,draw:(s,z=3)=>leaves(s,z,fan(HEART,'sky',[[36,.8,FAR,3,11],[-96,.8,FAR,3,11],[104,.76,NEAR,2,13,.86],[222,.86,NEAR,1,12,.86],[-20,.98,NEAR,1,10,.9]]))}
+  const paintC=paint(variegated?'sky-v':'sky',s),body=`<circle r="${R}" fill="${paintC}"/>`;
+  return `<g filter="url(#halo)" opacity=".45">${body}</g>${spines}<g filter="url(#edge)">${body}</g>${ribs('#fff','opacity=".55" filter="url(#soft)" stroke="#fff" stroke-width="3"')}${ribs(variegated&&s!=='bad'?c[0]:'#fff','opacity=".9"')}`+(s!=='bad'&&z>1?bloom(s,'pale',7,.4):'');}},
+ echeveria:{ru:'Эхеверия',l:[2,3],h:[1,1],draw:(s,z=3)=>leaves(s,z,[...ring(PETAL,'lav',8,1.04,22,FAR,3,.95),...ring(PETAL,'lav',8,.94,0,MID,2,.95),...ring(PETAL,'lav',7,.68,20,NEAR,1,.95),...ring(PETAL,'lav',5,.36,46,NEAR,1,.95)],{veins:false})},
+ princess:{ru:'Филодендрон Розовая принцесса',l:[2,2],h:[3,3],rare:500,draw:(s,z=3)=>leaves(s,z,fan(HEART,'red',[[45,.8,FAR,3,11],[225,.8,FAR,3,11],[-84,.78,NEAR,2,13,.76],[96,.8,NEAR,2,13,.76],[186,.84,NEAR,1,13,.76],[6,.96,NEAR,1,11,.8]]))},
+ ariocarpus:{ru:'Ариокарпус',l:[3,3],h:[1,1],rare:900,draw:(s,z=3)=>leaves(s,z,[...ring(LANCE,'violet',8,1.04,20,MID,2,1.2),...ring(LANCE,'violet',7,.78,0,NEAR,1,1.3)],{veins:false})+(s==='good'||s==='ok'?bloom(s,'pale',8,.38):'')},
+ monstera:{ru:'Монстера Альбо',l:[2,2],h:[2,2],rare:1400,draw:(s,z=3)=>leaves(s,z,[...fan(WAVY,'green',[[0,.9,FAR,3],[120,.86,FAR,3]]),...fan(WAVY,'pale',[[182,.74,NEAR,2,13,.9]]),...fan(WAVY,'green',[[-62,.9,NEAR,1,11,.86],[56,.96,NEAR,1,10,.86]])])},
+ anthurium:{ru:'Антуриум хрустальный',l:[1,2],h:[3,3],rare:2000,draw:(s,z=3)=>leaves(s,z,fan(HEART,'teal',[[36,.8,FAR,3,11],[-96,.8,FAR,3,11],[104,.76,NEAR,2,13,.86],[222,.86,NEAR,1,12,.86],[-20,.98,NEAR,1,10,.9]]))}
 };
+/* Вариегатный сорт: те же условия, доход вдвое больше */
+for(const [k,p] of Object.entries(PLANTS))if(!p.rare)PLANTS[k+'V']={...p,up:true,ru:p.ru+(p.ru.endsWith('я')?' вариегатная':' вариегатный'),draw:(...a)=>{variegated=true;try{return p.draw(...a);}finally{variegated=false;}}};
+const TONE={croton:'orange',caladium:'pink',caladiumW:'white',alocasia:'blue',ficus:'lime',cactus:'sky',echeveria:'lav',princess:'red',ariocarpus:'violet',monstera:'green',anthurium:'teal'},toneOf=k=>HUES[TONE[k.replace(/V$/,'')]];
 const RARE=Object.keys(PLANTS).filter(k=>PLANTS[k].rare);
 const LIGHT={3:'яркое солнце',2:'мягкий свет',1:'тень'},HUM={3:'очень влажно',2:'влажно',1:'сухо'};
-const ROWS=[3,3,2,2,1],COLS=[1,2,3,3],N=null;
-function judge(k,i){
- const p=PLANTS[k],dl=p.l-ROWS[Math.floor(i/4)],dh=p.h-COLS[i%4],n=Math.abs(dl)+Math.abs(dh);
- return{state:n===0?'good':n===1&&!p.rare?'ok':'bad',off:[dh&&['drop',dh,p.h],dl&&['sun',dl,p.l]].filter(Boolean)};
+/* Сколько шагов от клетки до зоны комфорта [от, до] */
+const gap=([a,b],v)=>v<a?a-v:v>b?b-v:0;
+/* Сезон меняет солнце по рядам и влагу по столбцам */
+const SEASONS=[
+ {ru:'Весна',gen:'весны',come:'Наступила',gets:'светлее и влажнее',rows:[3,3,2,2],cols:[1,2,3,3]},
+ {ru:'Лето',gen:'лета',come:'Наступило',gets:'солнечнее',rows:[3,3,3,2],cols:[1,2,3,3]},
+ {ru:'Осень',gen:'осени',come:'Наступила',gets:'темнее',rows:[3,3,2,2],cols:[1,2,3,3]},
+ {ru:'Зима',gen:'зимы',come:'Наступила',gets:'суше и темнее',rows:[3,2,2,1],cols:[1,1,2,3]}];
+const SEASON=12,WARN=3,YEAR=SEASON*4,LIMIT=6;
+let ROWS=SEASONS[0].rows,COLS=SEASONS[0].cols;
+const seasonNo=G=>Math.floor((G.day-G.epoch)/SEASON)%4,seasonLeft=G=>SEASON-(G.day-G.epoch)%SEASON,nextSeason=G=>SEASONS[(seasonNo(G)+1)%4];
+const setSeason=G=>{const now=SEASONS[seasonNo(G)];ROWS=now.rows;COLS=now.cols;return G;};
+function judge(k,i,{rows,cols}={rows:ROWS,cols:COLS}){
+ const p=PLANTS[k],dl=gap(p.l,rows[Math.floor(i/4)]),dh=gap(p.h,cols[i%4]),n=Math.abs(dl)+Math.abs(dh);
+ return{state:n?'bad':'good',hurt:n?1:0,off:[dh&&['drop',dh],dl&&['sun',dl]].filter(Boolean)};
 }
 const words=([t,d])=>(d>0?'больше ':'меньше ')+(t==='sun'?'солнца':'влаги');
 const WAY={drop:{1:'правее','-1':'левее'},sun:{1:'выше','-1':'ниже'}},way=([t,d])=>WAY[t][Math.sign(d)];
@@ -181,33 +210,49 @@ const icon=([t,,n])=>t==='sun'?sun(0,0,.78,n):drop(0,0,.92,n);
 /* Одна общая стрелка туда, где растению будет лучше: вправо влажнее, вверх солнечнее */
 const heading=off=>{const v=t=>Math.sign(off.find(q=>q[0]===t)?.[1]||0);return Math.atan2(v('drop'),v('sun'))*180/Math.PI;};
 const sign=off=>off.length?`<g transform="translate(28,-28)"><circle r="11.5" fill="#fff"/><path transform="rotate(${heading(off)})" d="M0,-8.5L6,-1H1.2V8H-1.2V-1H-6Z" fill="${GI}"/></g>`:'';
-const prize=n=>{const w=n>99?42:34;return `<g transform="translate(${38-w/2},29)"><rect x="${-w/2}" y="-10" width="${w}" height="20" rx="10" fill="#14141c"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">+${n}</text></g>`;};
+/* Сколько очков в день приносит: пятно тона самого растения */
+const earns=(c,n)=>{const w=n>9?36:28;return `<g transform="translate(${36-w/2},28)"><rect x="${-w/2}" y="-10" width="${w}" height="20" rx="10" fill="${toneOf(c.k)[c.k.startsWith('caladiumW')?1:2]}" stroke="#fff"/><text y="4.8" text-anchor="middle" font-size="13" font-weight="600" fill="#14141c">+${n}</text></g>`;};
 
 /*LOGIC*/
-const rare=k=>!!PLANTS[k].rare,livesOf=k=>rare(k)?2:LIVES,growOf=k=>rare(k)?10:GROW,prizeOf=k=>rare(k)?150:PRIZE,gainOf=c=>c.size*(rare(c.k)?3:1);
-const POOL=['caladium','alocasia','cactus','ficus','echeveria','caladiumW','croton'],LIVES=3,GROW=7,PRIZE=50,PUP=.1;
-const UNLOCK=[2,1,3,0,18,17,19,16];
+const rare=k=>!!PLANTS[k].rare,livesOf=k=>rare(k)?2:LIVES,growOf=k=>rare(k)?10:GROW,gainOf=c=>c.size*(rare(c.k)?4:PLANTS[c.k].up?2:1);
+const POOL=['caladium','alocasia','cactus','ficus','echeveria','croton','caladiumW'],LIVES=4,GROW=7,PUP=.1,SORT=80,SORTSTEP=40;
+const START=6,SETTLED=4;
+/* Друзья рядом усиливают друг друга, если цветут оба */
+const FRIENDS=[['alocasia','caladium'],['alocasia','caladiumW'],['cactus','echeveria'],['ficus','croton'],['princess','caladium'],['ariocarpus','cactus'],['monstera','ficus'],['anthurium','caladiumW']],BOND=2;
+const kin=k=>k.replace(/V$/,''),friendsOf=k=>FRIENDS.filter(p=>p.includes(kin(k))).map(p=>p.find(x=>x!==kin(k)));
 const adjacent=(a,b)=>Math.abs(a%4-b%4)+Math.abs(Math.floor(a/4)-Math.floor(b/4))===1;
-function pick(G,rnd){const n=Math.min(POOL.length,4+Math.floor(G.coll/2));return POOL[Math.floor(rnd()*n)];}
-/* Если места нет, следующее растение остаётся ждать */
-function spawn(G,rnd){
+/* Сколько растений может цвести одновременно, если всех расставить лучшим образом */
+function fits(G,kinds){
+ const host={},cells=G.cells.map((c,i)=>i).filter(i=>G.open[i]&&!G.cells[i]?.dead);
+ const seat=(n,seen)=>cells.some(i=>{if(seen.has(i)||judge(kinds[n],i).state!=='good')return false;seen.add(i);if(host[i]===undefined||seat(host[i],seen)){host[i]=n;return true;}return false;});
+ return kinds.filter((_,n)=>seat(n,new Set())).length;
+}
+/* Приходит то, чему на грядке найдётся хорошее место, хотя бы после перестановок */
+function pick(G,rnd){
+ const pool=POOL.slice(0,Math.min(POOL.length,5+Math.floor(G.grown/3))),here=G.cells.filter(c=>c&&!c.dead).map(c=>c.k),now=fits(G,here);
+ const good=pool.filter(k=>fits(G,[...here,k])>now),from=good.length?good:pool;
+ return from[Math.floor(rnd()*from.length)];
+}
+/* Новое растение появляется там, где ему плохо: устроить его может только игрок */
+function spawn(G,rnd,want='bad'){
  const free=G.cells.map((c,i)=>!c&&G.open[i]?i:-1).filter(i=>i>=0);
  if(!free.length)return -1;
- const i=free[Math.floor(rnd()*free.length)];
+ const fit=free.filter(i=>judge(G.next,i).state===want),from=fit.length?fit:free,i=from[Math.floor(rnd()*from.length)];
  G.cells[i]={k:G.next,size:1,life:LIVES,grow:0};G.next=pick(G,rnd);return i;
 }
 function newGame(rnd){
- const G={cells:Array(20).fill(null),open:Array(20).fill(false).map((_,i)=>i>3&&i<16),day:1,pts:0,total:0,rares:[],coll:0,lost:0,wetRight:true};
- G.next=pick(G,rnd);for(let i=0;i<4;i++)spawn(G,rnd);return G;
+ const G={cells:Array(16).fill(null),open:Array(16).fill(true),day:1,epoch:1,missed:0,pts:0,total:0,grown:0,lost:0,wetRight:true};
+ setSeason(G);
+ G.next=pick(G,rnd);for(let i=0;i<START;i++)spawn(G,rnd,i<SETTLED?'good':'bad');return G;
 }
-function canMove(G,a,b){const p=G.cells[a],q=G.cells[b];return !!p&&!p.dead&&a!==b&&G.open[b]&&!(q&&q.dead);}
+function canMove(G,a,b){const p=G.cells[a],q=G.cells[b];return !G.over&&!!p&&!p.dead&&a!==b&&G.open[b]&&!(q&&q.dead);}
 function move(G,a,b,rnd){
  if(!canMove(G,a,b))return [];
  [G.cells[a],G.cells[b]]=[G.cells[b],G.cells[a]];
  return passDay(G,rnd);
 }
 function pups(G,rnd,ev){
- G.cells.map((c,i)=>c&&c.k==='alocasia'&&c.size>1&&judge(c.k,i).state==='good'?i:-1).filter(i=>i>=0).forEach(i=>{
+ G.cells.map((c,i)=>c&&/^alocasia/.test(c.k)&&c.size>1&&judge(c.k,i).state==='good'?i:-1).filter(i=>i>=0).forEach(i=>{
   if(rnd()>=PUP)return;
   const near=G.cells.map((_,j)=>j).filter(j=>G.open[j]&&!G.cells[j]&&adjacent(i,j));
   if(!near.length)return;
@@ -216,49 +261,73 @@ function pups(G,rnd,ev){
  });
 }
 function passDay(G,rnd){
- const ev=[];
+ const ev=[];if(G.over)return ev;
+ const earned=G.cells.map((_,i)=>yieldAt(G.cells,i));
  G.day++;
  G.cells.forEach((c,i)=>{
   if(!c)return;
-  if(c.dead){G.cells[i]=null;return;}
-  const st=judge(c.k,i).state;
+  const {state:st,hurt}=judge(c.k,i);
   if(st==='good'){
-   c.life=Math.min(livesOf(c.k),c.life+1);G.pts+=gainOf(c);G.total+=gainOf(c);ev.push({t:'gain',i,n:gainOf(c)});
-   if(c.size<3&&++c.grow>=growOf(c.k)){c.size++;c.grow=0;ev.push({t:'grow',i});}
+   c.life=Math.min(livesOf(c.k),c.life+1);G.pts+=earned[i];G.total+=earned[i];ev.push({t:'gain',i,n:earned[i]});
+   if(c.size<3&&++c.grow>=growOf(c.k)){c.size++;c.grow=0;if(c.size===3)G.grown++;ev.push({t:'grow',i});}
   }
-  if(st==='bad'){c.life--;ev.push({t:'hit',i});if(c.life<=0){G.cells[i]={dead:true,k:c.k,size:c.size};G.lost++;ev.push({t:'dead',i,k:c.k});}}
+  if(hurt){c.life-=hurt;ev.push({t:'hit',i});if(c.life<=0){G.cells[i]=null;G.lost++;G.missed++;ev.push({t:'dead',i,k:c.k,size:c.size});}}
  });
+ if(G.missed>=LIMIT){G.over='lose';return ev;}
+ setSeason(G);if((G.day-G.epoch)%YEAR===0){G.over='win';return ev;}
+ if(seasonLeft(G)===SEASON)ev.push({t:'season'});
  pups(G,rnd,ev);
  const fresh=spawn(G,rnd);if(fresh>=0)ev.push({t:'new',i:fresh});
  return ev;
 }
-const lastDay='<g transform="translate(-16,-29)"><rect x="-23" y="-10" width="46" height="20" rx="10" fill="#fff" stroke="#14141c"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="600" fill="#14141c">1 день</text></g>';
-const ripe=G=>G.cells.some(c=>c&&!c.dead&&c.size===3),nextCell=G=>UNLOCK.find(j=>!G.open[j]);
+const tag=(t,w=46,dark=false)=>`<g transform="translate(${w/2-39},-29)"><rect x="${-w/2}" y="-10" width="${w}" height="20" rx="10" fill="${dark?'#14141c':'#fff'}" stroke="#14141c" stroke-opacity="${dark?1:.25}"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="600" fill="${dark?'#fff':'#14141c'}">${t}</text></g>`;
+const countdown=n=>tag(n+' '+dayWord(n),46,n===1);
+/* Сколько дней осталось в этой клетке; цвет уходит, когда времени почти нет */
+const daysLeft=(c,i)=>judge(c.k,i).hurt?c.life:Infinity;
+const mood=(c,i)=>judge(c.k,i).state;
+const worth=(c,i)=>c&&mood(c,i)==='good'?gainOf(c):0;
+const pals=(cells,i)=>worth(cells[i],i)?cells.map((q,j)=>j).filter(j=>adjacent(i,j)&&worth(cells[j],j)&&friendsOf(cells[i].k).includes(kin(cells[j].k))):[];
+const yieldAt=(cells,i)=>worth(cells[i],i)+BOND*pals(cells,i).length;
+const total=cells=>cells.reduce((n,_,i)=>n+yieldAt(cells,i),0),bonds=cells=>cells.reduce((n,_,i)=>n+BOND*pals(cells,i).length,0);
+const swapped=(G,a,b)=>{const cells=[...G.cells];[cells[a],cells[b]]=[cells[b],cells[a]];return cells;};
+/* На сколько очков в день изменится доход, если поменять две клетки местами */
+const change=(G,a,b)=>total(swapped(G,a,b))-total(G.cells);
+/* Цветёт сейчас, но не переживёт близкую смену сезона */
+const atRisk=(G,c,i)=>!!c&&seasonLeft(G)<=WARN&&mood(c,i)==='good'&&judge(c.k,i,nextSeason(G)).state==='bad';
+const income=G=>total(G.cells);
 const hasRoom=G=>G.cells.some((c,i)=>!c&&G.open[i]);
-function give(G,i,rnd){
- const c=G.cells[i];if(!c||c.dead)return [];
- G.cells[i]=null;return [{t:'give',k:c.k},...passDay(G,rnd)];
+const around=(a,b)=>a!==b&&Math.abs(a%4-b%4)<2&&Math.abs((a>>2)-(b>>2))<2;
+/* Кому из соседей компост вернёт силы */
+const needy=(G,i)=>G.cells.map((c,j)=>c&&around(i,j)&&judge(c.k,j).hurt&&c.life<livesOf(c.k)?j:-1).filter(j=>j>=0);
+function compost(G,i,rnd){
+ const c=G.cells[i];if(!c)return [];
+ const saved=needy(G,i);saved.forEach(j=>{G.cells[j].life=livesOf(G.cells[j].k);});
+ G.cells[i]=null;return [{t:'compost',k:c.k,n:saved.length},...saved.map(j=>({t:'heal',i:j})),...passDay(G,rnd)];
 }
-function collect(G,i){
- const c=G.cells[i];if(!c||c.dead||c.size<3)return [];
- G.cells[i]=null;G.coll++;G.pts+=prizeOf(c.k);G.total+=prizeOf(c.k);if(rare(c.k))G.rares.push(c.k);
- const ev=[{t:'collect',i,k:c.k,n:prizeOf(c.k)}],u=nextCell(G);
- if(u!==undefined){G.open[u]=true;ev.push({t:'open',i:u});}
- return ev;
+const canSort=(G,c)=>!!c&&c.size===3&&!!PLANTS[c.k+'V'];
+/* Каждый следующий сорт дороже */
+const sortPrice=G=>SORT+SORTSTEP*G.cells.filter(c=>c&&PLANTS[c.k].up).length;
+function sort(G,i,rnd){
+ const c=G.cells[i];if(!canSort(G,c)||G.pts<sortPrice(G))return [];
+ G.pts-=sortPrice(G);c.k+='V';return [{t:'sort',i,k:c.k},...passDay(G,rnd)];
 }
 const onBoard=(G,k)=>G.cells.some(c=>c&&!c.dead&&c.k===k);
-const canBuy=(G,k)=>!G.rares.includes(k)&&!onBoard(G,k)&&G.pts>=PLANTS[k].rare;
+const canBuy=(G,k)=>!onBoard(G,k)&&G.pts>=PLANTS[k].rare;
 function buy(G,k,i,rnd){
- if(!canBuy(G,k)||!G.open[i]||G.cells[i])return [];
+ if(!canBuy(G,k)||!G.open[i])return [];
  G.pts-=PLANTS[k].rare;G.cells[i]={k,size:1,life:livesOf(k),grow:0};
  const ev=passDay(G,rnd);ev.push({t:'new',i});return ev;
 }
+/* Ещё год с той же грядкой: счёт потерь начинается заново */
+function nextYear(G){G.over=null;G.missed=0;return [{t:'season'}];}
 /*END*/
 const SCALE={1:.34,2:.52,3:.7},SIZE={1:'росток',2:'подросло',3:'большое'};
 const SAVE='oranzhereya';
 /* В старых партиях влажно было слева: отражаем поле, чтобы растения сохранили условия */
 const mirror=g=>g&&!g.wetRight?{...g,cells:g.cells.map((_,i)=>g.cells[i^3]),open:g.open.map((_,i)=>g.open[i^3]),wetRight:true}:g;
-function load(){try{return mirror(JSON.parse(localStorage.getItem(SAVE)));}catch{return null;}}
+/* Старые партии: открыть 16 начальных клеток и убрать погибших */
+function widen(G){if(G){const extra=G.cells.slice(16).filter(Boolean);G.open=Array(16).fill(true);G.cells=G.cells.slice(0,16).map(c=>c||extra.pop()||null).map(c=>!c||c.dead?null:{...c,life:Math.min(c.life,livesOf(c.k))});G.grown??=G.coll||0;G.epoch??=G.day;G.missed??=0;setSeason(G);}return G;}
+function load(){try{return widen(mirror(JSON.parse(localStorage.getItem(SAVE))));}catch{return null;}}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(G));}catch{}}
 const scr=document.getElementById('screen');
 let G=load()||newGame(Math.random),sel=null,ev=[],shop=null;
@@ -278,8 +347,8 @@ const HALF=strand('M-14,640C40,602 96,568 158,566C200,565 228,588 215,609C205,62
  +strand('M-14,606C30,612 72,598 97,574C112,559 103,548 91,552C76,558 84,585 112,593C146,602 178,590 208,562',[[.14,-1,12],[.3,1,11]])
  +strand('M58,628C36,604 50,583 70,589C94,597 118,620 150,618C178,616 192,597 197,574',[[.45,-1,11]])
  +strand('M118,572C126,547 160,545 167,562C173,580 150,602 132,590C120,581 140,566 172,574');
-const BOTTOMVINE=`<g filter="url(#web)" aria-hidden="true">${HALF}<g transform="translate(390,0) scale(-1,1)">${HALF}</g></g>`;
-const dayWord=n=>n%10===1&&n%100!==11?'день':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'дня':'дней';
+const BOTTOMVINE=`<g filter="url(#web)" aria-hidden="true" transform="translate(0,-83)">${HALF}<g transform="translate(390,0) scale(-1,1)">${HALF}</g></g>`;
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c,dayWord=n=>plural(n,'день','дня','дней');
 
 const CELL=83,calm=matchMedia('(prefers-reduced-motion:reduce)');
 const sprites=new Map();
@@ -323,66 +392,100 @@ function tick(t){advance(Math.min(.032,Math.max(.001,(t-last)/1000)));last=t;tic
 function wake(){if(!ticking){ticking=true;last=performance.now();requestAnimationFrame(tick);}}
 function render(){
  const text=(x,size,anchor,t)=>`<text x="${x}" y="54" text-anchor="${anchor}" font-size="${size}" fill="#14141c">${t}</text>`;
- let o=star(35,46,11)+text(52,22,'start',G.pts.toLocaleString('ru'))+text(366,15,'end','Потеряно '+G.lost);
+ let o=star(35,46,11)+text(52,22,'start',G.pts.toLocaleString('ru')+(income(G)?`<tspan dx="8" font-size="15">+${income(G)}<title>Очков в день</title></tspan>`:''))+`<text x="366" y="35" text-anchor="end" font-size="15" fill="#14141c">${SEASONS[seasonNo(G)].ru}, ${seasonLeft(G)} ${dayWord(seasonLeft(G))}</text><text x="366" y="55" text-anchor="end" font-size="13" fill="#6b6b76">Погибло ${G.missed} из ${LIMIT}</text>`;
  o+=TOPVINE+BOTTOMVINE;
- const plants=[],marks=[],targets=[],picking=shop?.place||(sel!==null?G.cells[sel]?.k:null),soon=ripe(G)?nextCell(G):undefined,rows=ROWS.map((_,w)=>w).filter(w=>G.open.some((v,i)=>i>>2===w&&(v||i===soon)));
- if(soon!==undefined)o+=`<rect x="${X(soon)-38}" y="${Y(soon)-38}" width="76" height="76" rx="10" fill="none" stroke="#14141c" stroke-opacity=".3" stroke-dasharray="4 5"><title>Откроется, когда отдашь большое растение в коллекцию</title></rect>`;
+ const plants=[],marks=[],targets=[],picking=shop?.place||(sel!==null?G.cells[sel]?.k:null),rows=ROWS.map((_,w)=>w);
  G.cells.forEach((c,i)=>{
   if(!G.open[i])return;
-  const j=c&&!c.dead?judge(c.k,i):null,place=shop?.place&&!c,reach=place||sel!==null&&canMove(G,sel,i);
+  const j=c&&!c.dead?judge(c.k,i):null,place=!!shop?.place,reach=place||sel!==null&&canMove(G,sel,i);
   if(reach)targets.push(i);
   const has=t=>ev.some(e=>e.t===t&&e.i===i);
-  const name=!c?'Пустая клетка':c.dead?'Погибло: '+PLANTS[c.k].ru:`${PLANTS[c.k].ru}, ${SIZE[c.size]}. ${wish(j.off)}. Жизней: ${c.life}`;
+  const name=!c?'Пустая клетка':c.dead?'Погибло: '+PLANTS[c.k].ru:`${PLANTS[c.k].ru}, ${SIZE[c.size]}. ${wish(j.off)}. ${j.off.length?`Осталось дней: ${daysLeft(c,i)}`:''}`;
   o+=`<g class="cell" data-i="${i}" tabindex="0" role="button" aria-label="${name}${place?'. Сюда можно посадить':reach?'. Сюда можно пересадить':''}" transform="translate(${X(i)},${Y(i)})">`;
   o+=`<rect class="tile" x="-38" y="-38" width="76" height="76" rx="10" fill="#fff" stroke="#14141c" stroke-width="${sel===i?.75:.5}" stroke-opacity="${sel===i?.4:.08}"/>`;
   if(c){
-   const fx=has('hit')||has('dead')?'hit':has('grow')||has('new')||has('pup')?'pop':'';
+   const fx=has('hit')||has('dead')?'hit':has('grow')||has('new')||has('pup')||has('heal')||has('sort')?'pop':'';
    let m='';
-   plants.push([c.size-(motion.get(i)?.top?9:0),`<g data-p="${i}" transform="${at(i)}"><g class="fx ${fx}"><g data-look transform="scale(${SCALE[c.size]*(sel===i?1.12:1)})">${look(c.k,c.dead?'dead':j.state,c.size)}</g></g></g>`]);
+   plants.push([c.size-(motion.get(i)?.top?9:0),`<g data-p="${i}" transform="${at(i)}"><g class="fx ${fx}"><g data-look transform="scale(${SCALE[c.size]*(sel===i?1.12:1)})">${look(c.k,c.dead?'dead':mood(c,i),c.size)}</g></g></g>`]);
    if(!c.dead&&(!picking||sel===i)){
-    if(c.size===3)m+=prize(prizeOf(c.k));
-    else if(j.state==='good')m+=star(29,28,8,8,'#14141c','tw',-(i%5)*.5);
+    if(j.state==='good')m+=earns(c,yieldAt(G.cells,i));
+    if(j.state==='good'&&canSort(G,c)&&G.pts>=sortPrice(G))m+=star(28,-28,9,8,'#14141c','tw',-(i%5)*.5);
     m+=sign(j.off);
-    if(j.state==='bad'&&c.life===1)m+=lastDay;
+    if(j.hurt)m+=countdown(daysLeft(c,i));else if(atRisk(G,c,i))m+=tag('до '+nextSeason(G).gen,62);
    }
    marks.push(`<g data-m="${i}" transform="${at(i)}">${m}</g>`);
   }
   o+='</g>';
  });
+ if(!picking)G.cells.forEach((_,i)=>pals(G.cells,i).filter(j=>j>i).forEach(j=>marks.push(`<g data-bond transform="translate(${(X(i)+X(j))/2},${(Y(i)+Y(j))/2})"><circle r="9" fill="#fff"/>${star(0,0,8)}</g>`)));
  o+=`<g pointer-events="none">${plants.sort((a,b)=>b[0]-a[0]).map(p=>p[1]).join('')}${marks.join('')}${picking?aims(picking,targets):''}</g>`;
  o+='<g pointer-events="none" opacity=".3">'+COLS.map((n,c)=>`<g><title>${HUM[n]}</title>${drop(X(c),Y(rows[0]*4)-55,.92,n)}</g>`).join('')+rows.map(w=>`<g><title>${LIGHT[ROWS[w]]}</title>${sun(369,Y(w*4),.9,ROWS[w])}</g>`).join('')+'</g>';
- ev.forEach(e=>{if(e.t==='gain'||e.t==='collect')o+=`<text class="fx up" x="${X(e.i)}" y="${Y(e.i)-14}" text-anchor="middle" font-size="16" font-weight="600" fill="#0b7f66" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">+${e.n}</text>`;});
+ ev.forEach(e=>{if(e.t==='dead')o+=`<g transform="translate(${X(e.i)},${Y(e.i)})" pointer-events="none"><g class="gone"><g transform="scale(${SCALE[e.size]})">${look(e.k,'dead',e.size)}</g></g></g>`;if(e.t==='gain')o+=`<text class="fx up" x="${X(e.i)}" y="${Y(e.i)-14}" text-anchor="middle" font-size="16" font-weight="600" fill="${toneOf(G.cells[e.i]?.k||'ficus')[0]}" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">+${e.n}</text>`;});
  document.getElementById('screen').innerHTML=o;
 }
-/* Звезда там, где растение зацветёт: в пустой клетке по центру, в занятой в углу */
-const aims=(k,list)=>`<g class="aims">${list.filter(n=>judge(k,n).state==='good').map(n=>`<g data-aim="${n}" transform="translate(${X(n)+(G.cells[n]?28:0)},${Y(n)+(G.cells[n]?28:0)})"><g class="aim">${star(0,0,G.cells[n]?9:13)}</g></g>`).join('')}</g>`;
+/* Итог хода на каждой клетке: сколько очков в день прибавится или пропадёт */
+const aims=(k,list,from=sel)=>`<g class="aims">${list.map(n=>{
+ const put=shop?.place?{k,size:1}:G.cells[from],d=shop?.place?total(G.cells.map((c,j)=>j===n?put:c))-total(G.cells):change(G,from,n),busy=!!G.cells[n],w=Math.abs(d)>9?42:34;
+ if(!d&&mood(put,n)!=='good')return '';
+ const mark=d?`<rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="${d>0?toneOf(k)[k.startsWith('caladiumW')?1:2]:'#fff'}" stroke="${d>0?'#fff':'#14141c'}" stroke-opacity="${d>0?1:.2}"/><text y="5" text-anchor="middle" font-size="15" font-weight="600" fill="${d>0?'#14141c':'#6b6b76'}">${d>0?'+':'−'}${Math.abs(d)}</text>`:star(0,0,8);
+ return `<g data-aim="${n}" transform="translate(${X(n)+(busy?36-w/2:0)},${Y(n)+(busy?26:0)})"><g class="aim">${mark}</g></g>`;}).join('')}</g>`;
+/* Кнопка как веточка: заострённые концы, у главной ещё и шипы */
+const LEAF='M-6,28C5,26 5,6 26,6H140C161,6 161,26 172,28C161,30 161,50 140,50H26C5,50 5,30 -6,28Z';
+const SPIKES=[[27,7,-26,14],[62,7,16,9],[103,7,-14,13],[139,7,28,11],[24,49,206,11],[56,49,164,13],[98,49,196,9],[136,49,152,14]].map(([x,y,a,l])=>thorn(x,y,a,l,3.4)).join('');
+const frame=cls=>`<svg viewBox="0 0 166 56" preserveAspectRatio="none" aria-hidden="true">${cls==='ghost'?`<path d="${LEAF}" fill="#fff" stroke="#14141c" stroke-opacity=".3" vector-effect="non-scaling-stroke"/>`:`<path d="${LEAF}" fill="#14141c"/>${SPIKES}`}</svg>`;
 const art=k=>`<svg class="art" viewBox="-72 -72 144 144" preserveAspectRatio="xMidYMid" aria-hidden="true">${PLANTS[k].draw('good')}</svg>`;
+const text=(title,...lines)=>`<div class="text"><h2>${title}</h2>${lines.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}</div>`;
+const doomed=()=>G.cells.map((c,i)=>c&&daysLeft(c,i)<=1?i:-1).filter(i=>i>=0);
+const list=a=>a.length>1?a.slice(0,-1).join(', ')+' и '+a.at(-1):a[0];
+const perDay=d=>d?`${d>0?'+':'−'}${Math.abs(d)} ${plural(Math.abs(d),'очко','очка','очков')} в день`:'Доход не изменится';
+/* Чем кончится ход, пока растение ещё в руке */
+const friendly=k=>'Друзья: '+list(friendsOf(k).filter(f=>!rare(f)||onBoard(G,f)).map(f=>PLANTS[f].ru));
+function preview(a,b){
+ const p=G.cells[a],q=G.cells[b],both=[[p,a,b],q&&[q,b,a]].filter(Boolean),names=f=>both.filter(f).map(([c])=>PLANTS[c.k].ru);
+ const saved=names(([c,x,y])=>mood(c,x)==='bad'&&mood(c,y)==='good'),hurt=names(([c,x,y])=>mood(c,x)==='good'&&mood(c,y)==='bad'),still=names(([c,x,y])=>mood(c,x)==='bad'&&mood(c,y)==='bad');
+ const lost=doomed().filter(i=>i!==a&&i!==b).length+both.filter(([c,,y])=>daysLeft(c,y)<=1).length;
+ const bond=bonds(swapped(G,a,b))-bonds(G.cells);
+ document.getElementById('card').innerHTML=art(p.k)+text(perDay(change(G,a,b)),bond&&`Дружба соседей: ${bond>0?'+':'−'}${Math.abs(bond)}`,saved.length&&'Спасёшь: '+list(saved),hurt.length&&'Начнёт погибать: '+list(hurt),still.length&&'Не поможет: '+list(still),both.some(([c,,y])=>atRisk(G,c,y))&&'Здесь только до '+nextSeason(G).gen,lost&&`Завтра ${plural(lost,'погибнет','погибнут','погибнут')}: ${lost}`);
+ trim();
+}
+const trim=()=>document.querySelectorAll('#card .art').forEach(a=>{const b=a.getBBox();a.setAttribute('viewBox',[b.x,b.y,b.width,b.height].join(' '));if(!a.closest('.item'))a.style.width=Math.min(72,80*b.width/b.height)+'px';});
 function card(){
- const el=document.getElementById('card'),find=t=>ev.find(e=>e.t===t),got=find('collect'),died=find('dead'),given=find('give'),c=sel!==null?G.cells[sel]:null;
- const text=(title,...lines)=>`<div class="text"><h2>${title}</h2>${lines.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}</div>`;
- const btn=(a,label,cls='')=>`<button data-a="${a}" class="${cls}">${label}</button>`,likes=p=>`Любит: ${LIGHT[p.l]}, ${HUM[p.h]}`;
+ const el=document.getElementById('card'),find=t=>ev.find(e=>e.t===t),died=find('dead'),given=find('compost'),c=sel!==null?G.cells[sel]:null;
+ const btn=(a,label,cls='')=>`<button data-a="${a}" class="${cls}">${cls.startsWith('glow')?'':frame(cls)}<span>${label}</span></button>`,either=(names,[a,b])=>a===b?names[a]:names[b]+' или '+names[a],likes=p=>`Любит: ${either(LIGHT,p.l)}, ${either(HUM,p.h)}`;
  let h,acts='';
- if(shop?.place){h=art(shop.place)+text('Выбери клетку','Зацветёт там, где звезда, в другой зачахнет');acts=btn('cancel','Отмена','ghost');}
+ if(G.over){const n=G.day-G.epoch,won=G.over==='win',sum=`Заработано ${G.total.toLocaleString('ru')} ${plural(G.total,'очко','очка','очков')}`;
+  h=text(won?'Победа: год прожит':'Сад погиб',won?`Снова весна. Погибло ${G.missed} из ${LIMIT}`:`Погибло ${G.missed} ${plural(G.missed,'растение','растения','растений')}. До весны оставалось ${YEAR-n%YEAR}&nbsp;${dayWord(YEAR-n%YEAR)}`,sum);
+  acts=won?btn('year','Ещё год')+btn('again','Новая партия','ghost'):btn('again','Новая партия');}
+ else if(shop?.place){h=art(shop.place)+text('Выбери клетку','Числа показывают, как изменится доход в день. Из занятой клетки прежнее растение уйдёт');acts=btn('cancel','Отмена','ghost');}
  else if(shop?.k){
-  const k=shop.k,p=PLANTS[k],lack=p.rare-G.pts,fit=G.cells.map((x,i)=>G.open[i]&&judge(k,i).state==='good'?i:-1).filter(i=>i>=0),free=fit.some(i=>!G.cells[i]);
-  const why=G.rares.includes(k)?'Уже в коллекции':onBoard(G,k)?'Уже растёт на поле':lack>0?'Не хватает очков: '+lack:free?'':fit.length?'Подходящие клетки заняты':'Подходящие клетки пока закрыты';
-  h=art(k)+text(p.ru,likes(p),why);acts=(why?'':btn('place','Посадить за '+p.rare))+btn('shop','Назад','ghost');}
- else if(shop){h=`<div class="shop"><h2>Редкие растения</h2><div class="grid">${RARE.map(k=>`<button class="item" data-a="rare" data-k="${k}" aria-label="${PLANTS[k].ru}, ${PLANTS[k].rare} очков">${art(k)}<span>${G.rares.includes(k)?'Есть':onBoard(G,k)?'На поле':PLANTS[k].rare}</span></button>`).join('')}</div></div>`;acts=btn('close','Закрыть','ghost');}
- else if(c&&c.dead)h=text(PLANTS[c.k].ru+': погибло','Клетка освободится через ход');
+  const k=shop.k,p=PLANTS[k],lack=p.rare-G.pts,fits=G.open.some((v,i)=>v&&judge(k,i).state==='good');
+  const why=onBoard(G,k)?'Уже растёт на поле':lack>0?'Не хватает очков: '+lack:fits?'':'Подходящие клетки пока закрыты';
+  h=art(k)+text(p.ru,likes(p),friendly(k),why||'Приносит до 12 очков в день');acts=(why?'':btn('place','Посадить за '+p.rare))+btn('shop','Назад','ghost');}
+ else if(shop){h=`<div class="shop"><h2>Редкие растения</h2><div class="grid">${RARE.map(k=>`<button class="item" data-a="rare" data-k="${k}" aria-label="${PLANTS[k].ru}, ${PLANTS[k].rare} очков">${art(k)}<span>${onBoard(G,k)?'На поле':PLANTS[k].rare}</span></button>`).join('')}</div></div>`;acts=btn('close','Закрыть','ghost');}
  else if(c){
-  const p=PLANTS[c.k],off=judge(c.k,sel).off,n=growOf(c.k)-c.grow,big=c.size===3;
-  h=art(c.k)+text(p.ru,wish(off),judge(c.k,sel).state==='bad'?(c.life===1?'Погибнет завтра, если не помочь':`Погибнет через ${c.life} ${dayWord(c.life)}, если не помочь`):big?'':off.length?likes(p):`Подрастёт через ${n} ${dayWord(n)}`);
-  acts=big?btn('collect','В коллекцию за +'+prizeOf(c.k)):btn('give','Отдать соседке','ghost');}
+  const p=PLANTS[c.k],off=judge(c.k,sel).off,n=growOf(c.k)-c.grow,big=c.size===3,g=yieldAt(G.cells,sel),saves=needy(G,sel).length,lack=sortPrice(G)-G.pts;
+  h=art(c.k)+text(p.ru,off.length?wish(off):`Приносит ${g} ${plural(g,'очко','очка','очков')} в день`,off.length?(daysLeft(c,sel)<=1?'Погибнет завтра':`Погибнет через ${daysLeft(c,sel)} ${dayWord(daysLeft(c,sel))}`):!big?`Подрастёт через ${n} ${dayWord(n)}`:canSort(G,c)?(lack>0?`До вариегатного сорта не хватает ${lack}`:'Вариегатным будет приносить вдвое больше'):'');
+  h=h.replace(/<\/div>$/,`<p>${friendly(c.k)}</p></div>`);
+  acts=(canSort(G,c)&&lack<=0?btn('sort','Новый сорт за '+sortPrice(G)):'')+btn('compost',saves?'Компост: спасёт '+saves:'В компост','ghost');}
  else{
-  if(got)h=art(got.k)+text(PLANTS[got.k].ru+' в коллекции',`+${got.n} очков${find('open')?' и новая клетка':''}`);
-  else if(died)h=text(PLANTS[died.k].ru+': погибло','Клетка освободится через ход');
-  else if(given)h=art(given.k)+text(PLANTS[given.k].ru,'Теперь растёт у соседки');
+  const doom=doomed(),best=Math.max(0,...G.cells.map((x,i)=>x&&!doom.includes(i)?needy(G,i).filter(j=>doom.includes(j)).length:0));
+  const gone=died&&'Сегодня погибло: '+PLANTS[died.k].ru,ill=G.cells.filter((x,i)=>x&&mood(x,i)==='bad').length;
+  const risk=G.cells.filter((x,i)=>atRisk(G,x,i)).length,now=SEASONS[seasonNo(G)],soon=nextSeason(G);
+  if(G.day===G.epoch)h=text('Проживи год','Дотяни до новой весны и не потеряй шесть растений','Нажми на чёрно-белое: числа покажут, где оно зацветёт и сколько очков принесёт');
+  else if(find('season'))h=text(`${now.come} ${now.ru.toLowerCase()}`,`Стало ${now.gets}`,ill?`${plural(ill,'Погибает','Погибают','Погибают')} ${ill} ${plural(ill,'растение','растения','растений')}, им нужно другое место`:'Все растения на своих местах');
+  else if(doom.length===1)h=art(G.cells[doom[0]].k)+text(PLANTS[G.cells[doom[0]].k].ru+' погибнет завтра','Нажми на него: числа покажут, где оно зацветёт и сколько принесёт',gone);
+  else if(doom.length)h=text(`Завтра погибнут ${doom.length} ${plural(doom.length,'растение','растения','растений')}`,'За день можно пересадить одно или поменять два местами'+(best>1?`. Компост из соседа спасёт сразу&nbsp;${best}`:'. Выбери, кого спасти'),gone);
+  else if(find('sort'))h=art(find('sort').k)+text(PLANTS[find('sort').k].ru,'Теперь приносит 6 очков в день');
+  else if(given)h=art(given.k)+text(PLANTS[given.k].ru+': компост',given.n?`Спасено соседей: ${given.n}`:'Клетка свободна');
+  else if(died)h=text(PLANTS[died.k].ru+': погибло','Клетка снова свободна');
+  else if(risk)h=text(`Через ${seasonLeft(G)} ${dayWord(seasonLeft(G))} ${soon.ru.toLowerCase()}`,`Станет ${soon.gets}. Растения с отметкой «до ${soon.gen}» лучше переставить заранее`);
+  else if(ill&&hasRoom(G))h=text(`${plural(ill,'Погибает','Погибают','Погибают')} ${ill} ${plural(ill,'растение','растения','растений')}`,'Нажми на чёрно-белое: числа покажут, где оно зацветёт и сколько очков принесёт');
   else if(find('pup'))h=art('alocasia')+text('Алоказия дала детку','Росток занял соседнюю клетку');
-  else if(!hasRoom(G)&&!G.cells.some(x=>x?.dead))h=art(G.next)+text(PLANTS[G.next].ru+' ждёт места',ripe(G)?`Нажми на растение с отметкой «+» и отдай его в коллекцию${nextCell(G)===undefined?'':': откроется новая клетка'}`:'Нажми на лишнее растение и отдай его соседке');
+  else if(!hasRoom(G))h=art(G.next)+text(PLANTS[G.next].ru+' ждёт места',G.pts>=sortPrice(G)&&G.cells.some(x=>canSort(G,x))?'Нажми на растение со звездой: его можно сделать вариегатным':'Освободить клетку можно через компост');
   else{const p=PLANTS[G.next];h=art(G.next)+text(p.ru,hasRoom(G)?'Завтра появится':'Ждёт свободную клетку',likes(p));}
-  acts=btn('skip','Пропустить день')+btn('shop','Редкие','ghost'+(RARE.some(k=>canBuy(G,k))?' can':''));}
+  acts=btn('skip','Пропустить день')+btn('shop','Редкие','glow'+(RARE.some(k=>canBuy(G,k))?' can':''));}
  el.innerHTML=h+(acts?`<div class="row">${acts}</div>`:'');
- el.querySelectorAll('.art').forEach(a=>{const b=a.getBBox();a.setAttribute('viewBox',[b.x,b.y,b.width,b.height].join(' '));if(!a.closest('.item'))a.style.width=Math.min(72,80*b.width/b.height)+'px';});
+ trim();
 }
 function update(){render();card();save();}
 function go(a,b){
@@ -394,7 +497,8 @@ function go(a,b){
  shop=null;ev=move(G,a,b,Math.random);sel=null;update();ev=[];wake();return true;
 }
 function tap(i){
- if(shop?.place){if(G.cells[i])return;ev=buy(G,shop.place,i,Math.random);shop=null;update();ev=[];focus(i);return;}
+ if(G.over)return;
+ if(shop?.place){ev=buy(G,shop.place,i,Math.random);shop=null;update();ev=[];focus(i);return;}
  shop=null;
  if(sel!==null&&sel!==i&&go(sel,i)){focus(i);return;}
  sel=G.cells[i]&&sel!==i?i:null;update();focus(i);
@@ -404,18 +508,21 @@ let drag=null;
 const LIFT=1.12,SLOP=6,YIELD=22;
 /* За краем поля растение тянется, как на резинке */
 const soft=(v,min,max)=>{const lim=Math.max(min,Math.min(max,v)),a=Math.abs(v-lim);return lim+Math.sign(v-lim)*a*60*.55/(60+.55*a);};
-const under=(i,x,y)=>{const c=Math.round((X(i)+x-X(0))/CELL),w=Math.round((Y(i)+y-Y(0))/CELL),b=w*4+c;return c>=0&&c<4&&w>=0&&w<5&&canMove(G,i,b)?b:null;};
+const under=(i,x,y)=>{const c=Math.round((X(i)+x-X(0))/CELL),w=Math.round((Y(i)+y-Y(0))/CELL),b=w*4+c;return c>=0&&c<4&&w>=0&&w<4&&canMove(G,i,b)?b:null;};
 /* Короткий смах от своей клетки отправляет к соседу, возврат назад не считается */
 const flick=(i,m)=>{const h=Math.abs(m.vx)>Math.abs(m.vy),v=h?m.vx:m.vy,p=h?m.x:m.y;return Math.abs(v)>250&&v*p>0?under(i,h?Math.sign(v)*CELL:0,h?0:Math.sign(v)*CELL):null;};
 const tile=i=>scr.querySelector(`.cell[data-i="${i}"] .tile`);
 function hover(d,b){
  if(d.over===b)return;
+ const wear=(n,at)=>{const q=G.cells[n],g=scr.querySelector(`[data-p="${n}"] [data-look]`);if(q&&!q.dead&&g)g.innerHTML=look(q.k,mood(q,at),q.size);};
+ if(d.over!=null)wear(d.over,d.over);
+ if(b!==null)wear(b,d.i);
  if(d.over!==null&&motion.has(d.over)){const m=moving(d.over);m.tx=m.ty=0;m.tk=1;}
  d.over=b;const c=G.cells[d.i];
  if(b!==null&&G.cells[b]){const m=moving(b);const dx=X(d.i)-X(b),dy=Y(d.i)-Y(b),far=Math.hypot(dx,dy);m.tx=dx/far*YIELD;m.ty=dy/far*YIELD;m.tk=.86;}
- scr.querySelector(`[data-p="${d.i}"] [data-look]`).innerHTML=look(c.k,judge(c.k,b??d.i).state,c.size);
+ wear(d.i,b??d.i);
  for(const n of d.near){tile(n).setAttribute('stroke-opacity',n===b?.4:.08);scr.querySelector(`[data-aim="${n}"] .aim`)?.classList.toggle('on',n===b);}
- if(b!==null)navigator.vibrate?.(6);
+ if(b!==null){preview(d.i,b);navigator.vibrate?.(6);}else card();
  wake();
 }
 function lift(d){
@@ -423,11 +530,12 @@ function lift(d){
  const g=scr.querySelector(`[data-p="${d.i}"]`);g.parentNode.append(g);
 
  d.near=G.cells.map((_,n)=>n).filter(n=>canMove(G,d.i,n));
- scr.querySelectorAll('[data-m]').forEach(m=>m.style.opacity=0);g.parentNode.insertAdjacentHTML('beforeend',aims(G.cells[d.i].k,d.near));
+ scr.querySelectorAll('[data-m],[data-bond]').forEach(m=>m.style.opacity=0);g.parentNode.insertAdjacentHTML('beforeend',aims(G.cells[d.i].k,d.near,d.i));
  d.over=undefined;hover(d,null);
 }
 function release(i){const m=motion.get(i);if(m){m.held=false;m.tx=m.ty=0;m.tk=1;}wake();}
 scr.addEventListener('pointerdown',e=>{
+ if(G.over)return;
  const g=e.target.closest('.cell');if(!g||drag||e.button)return;
  const i=+g.dataset.i,c=G.cells[i],free=!shop?.place&&c&&!c.dead;
  drag={i,id:e.pointerId,x:e.clientX,y:e.clientY,unit:390/scr.getBoundingClientRect().width,free,live:false,over:null,near:[],trail:[]};
@@ -459,8 +567,8 @@ document.getElementById('card').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
  const views={shop:{},rare:{k:b.dataset.k},place:{place:shop?.k},cancel:{k:shop?.place},close:null};
  if(a in views){shop=views[a];sel=null;update();return;}
- if(a==='skip')ev=passDay(G,Math.random);else if(a==='give')ev=give(G,sel,Math.random);else if(a==='collect')ev=collect(G,sel);else return;
- sel=null;update();ev=[];
+ if(a==='skip')ev=passDay(G,Math.random);else if(a==='again'){G=newGame(Math.random);motion.clear();}else if(a==='year')ev=nextYear(G);else if(a==='compost')ev=compost(G,sel,Math.random);else if(a==='sort')ev=sort(G,sel,Math.random);else return;
+ sel=shop=null;update();ev=[];
 });
 document.getElementById('restart').addEventListener('click',()=>{G=newGame(Math.random);sel=shop=null;ev=[];motion.clear();update();});
 update();
