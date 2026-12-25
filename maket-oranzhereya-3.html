@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оранжерея: макет 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Forum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14141c;--muted:#5d5d6e;--paper:#fff;--line:#cfcdd9;--display:'Forum',Didot,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:32px 24px 48px;display:flex;flex-wrap:wrap;gap:48px;justify-content:center;align-items:center}
+.phone{width:390px;max-width:100%;border-radius:44px;overflow:hidden;background:#fff;border:1px solid var(--ink)}
+.phone svg{display:block;width:100%;height:auto}
+.states{flex:1 1 420px;max-width:560px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{padding-top:8px}
+figcaption b{display:block;font:400 26px/1.15 var(--display)}
+figcaption span{color:var(--muted);font-size:14px}
+.phone{background:#fff}
+.card{display:flex;gap:16px;align-items:center;min-height:148px;padding:12px 24px 24px}
+.card svg{width:88px;height:96px;flex:none}
+.card h2{margin:0;font:400 27px/1.15 var(--display)}
+.card p{margin:4px 0 0;font-size:15px}.card p.m{color:var(--muted)}
+.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;grid-column:1/-1;margin:0;padding:0;list-style:none;font-size:15px}
+.signs li{display:flex;align-items:center;gap:12px}.signs svg{width:36px;height:24px;flex:none}
+.cell{cursor:pointer;outline:none}.cell:focus-visible .tile{stroke:var(--ink);stroke-width:2.5}
+.plant{cursor:pointer;outline:none}
+.plant:focus-visible .tile{stroke:var(--ink);stroke-width:2.5}
+.tw{animation:tw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.tw{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="pink" cx=".5" cy=".62" r=".65"><stop offset="0" stop-color="#ff7fcb"/><stop offset=".55" stop-color="#ffb3e0"/><stop offset="1" stop-color="#ffe3f4"/></radialGradient>
+<radialGradient id="white" cx=".5" cy=".62" r=".65"><stop offset="0" stop-color="#ff9ed8"/><stop offset=".4" stop-color="#ffe6f6"/><stop offset="1" stop-color="#ffffff"/></radialGradient>
+<linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd1a5"/><stop offset="1" stop-color="#0e6b5c"/></linearGradient>
+<linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f8a78"/><stop offset="1" stop-color="#0b2f3f"/></linearGradient>
+<linearGradient id="cact" x1="0" x2="1"><stop offset="0" stop-color="#8fe0d2"/><stop offset=".5" stop-color="#3fa9a3"/><stop offset="1" stop-color="#1c5f77"/></linearGradient>
+<linearGradient id="lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b5e6"/><stop offset="1" stop-color="#8f8bf0"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f8"/><stop offset=".45" stop-color="#8e8e9c"/><stop offset=".6" stop-color="#e6e6ee"/><stop offset="1" stop-color="#4c4c58"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe6cf"/><stop offset=".45" stop-color="#b5dcf8"/><stop offset="1" stop-color="#e3cdf8"/></linearGradient>
+<linearGradient id="tGood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8a8ff"/><stop offset="1" stop-color="#ffb9e6"/></linearGradient>
+<linearGradient id="tDry" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fe8dc"/><stop offset="1" stop-color="#a9c8ff"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc4ec" stop-opacity=".6"/><stop offset="1" stop-color="#ffc4ec" stop-opacity="0"/></radialGradient>
+<linearGradient id="crot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fd2"/><stop offset=".55" stop-color="#a98bf5"/><stop offset="1" stop-color="#2ba595"/></linearGradient></defs></svg>
+
+<main>
+<div class="phone"><svg id="screen" viewBox="0 0 390 628" role="group" aria-label="Поле оранжереи сверху: пять рядов по четыре клетки"></svg><div class="card" id="card" aria-live="polite" aria-atomic="true"></div></div>
+<div class="states" id="states"></div>
+</main>
+<script>
+const HEART='M0,6C-6,20-26,24-32,8C-38,-12-18,-38 0,-58C18,-38 38,-12 32,8C26,24 6,20 0,6Z';
+const VEINS='M0,4L0,-46M0,-2L-20,-10M0,-2L20,-10M0,-20L-13,-29M0,-20L13,-29';
+const OVAL='M0,4C-20,-6-20,-34 0,-52C20,-34 20,-6 0,4Z';
+const NAMES={good:'цветёт',ok:'терпит',bad:'чахнет',dead:'погибло'};
+
+function star(x,y,r,n=8,fill='url(#steel)',cls='',delay=0){
+  let p='';
+  for(let i=0;i<n*2;i++){
+    const a=i*Math.PI/n, k=i%2?r*.16:(n===8&&i%4===2?r*.58:r);
+    p+=(i?'L':'M')+(x+Math.sin(a)*k).toFixed(1)+','+(y-Math.cos(a)*k).toFixed(1);
+  }
+  return `<path d="${p}Z" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/>`;
+}
+const thorn=(x,y,a,l=13,w=2.6,f='#14141c')=>`<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a})" d="M${-w},0Q0,-3 0,${-l}Q0,-3 ${w},0Z" fill="${f}"/>`;
+
+
+const FILTER={good:'none',ok:'saturate(.38) brightness(1.25) contrast(.85)',bad:'grayscale(1) contrast(1.1)',dead:'none'};
+function rosette(state,o){
+ const dead=state==='dead',bad=state==='bad';let out='';
+ o.leaves.forEach(([a,s,w=1])=>{
+  const sh=o.oval?OVAL:HEART,v=o.oval?'M0,2L0,-44':VEINS,k=bad?.86:1;
+  out+=`<g transform="rotate(${a+(bad?14:0)}) translate(0,${o.oval?-12:-25}) scale(${s*w*k*(bad?.72:1)},${s*k})">`;
+  if(dead)out+=`<path d="${sh}" fill="none" stroke="#3b3b46" stroke-width="4"/><path d="${sh}" fill="none" stroke="#d4d4de" stroke-width="1.5"/><path d="${v}" stroke="#6d6d7a" stroke-width="2" fill="none"/>`;
+  else{
+   out+=`<path d="${sh}" fill="${o.edge}"/>`;
+   if(o.inner)out+=`<g transform="translate(0,-2) scale(.82)"><path d="${sh}" fill="${o.inner}"/></g>`;
+   out+=`<path d="${v}" stroke="${o.vein}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+  }
+  if(bad||dead)out+=thorn(0,o.oval?-50:-56,0,14,3,dead?'#5a5a66':'#14141c');
+  out+='</g>';
+ });
+ return o.leaves.map(([a])=>`<path transform="rotate(${a+(bad?14:0)})" d="M0,0V-26" stroke="${dead?'#6d6d7a':o.stem}" stroke-width="4"/>`).join('')+out+(dead?'':`<circle r="5" fill="${o.stem}"/>`);
+}
+const TRI=[[-14,.86],[108,.74],[226,.78]];
+const PLANTS={
+ croton:{ru:'Кротон',l:3,h:3,draw:s=>rosette(s,{oval:1,leaves:[[-8,1.12,.86],[64,1,.86],[136,1.08,.86],[208,1,.86],[280,1.06,.86]],stem:'#8a63c9',edge:'url(#crot)',vein:'#ffe3f4'})},
+ caladium:{ru:'Каладиум',l:2,h:3,draw:s=>rosette(s,{leaves:TRI,stem:'#d979bb',edge:'url(#green)',inner:'url(#pink)',vein:'#e23fa4'})},
+ caladiumW:{ru:'Белый каладиум',l:1,h:3,draw:s=>rosette(s,{leaves:TRI,stem:'#8fcdb9',edge:'url(#green)',inner:'url(#white)',vein:'#2ba583'})},
+ alocasia:{ru:'Алоказия',l:2,h:2,draw:s=>rosette(s,{leaves:[[32,.98,.95],[206,.82,.95]],stem:'#1f8a78',edge:'url(#deep)',vein:'#b9f2e2'})},
+ ficus:{ru:'Фикус',l:2,h:1,draw:s=>rosette(s,{oval:1,leaves:[[20,1.05,1.4],[140,1,1.4],[262,1.05,1.4]],stem:'#3b6f8c',edge:'url(#green)',vein:'#d5fff0'})},
+ cactus:{ru:'Кактус',l:3,h:1,draw:s=>{
+  const r=s==='bad'?38:46;let o='';
+  for(let i=0;i<10;i++){const a=i*36*Math.PI/180;o+=thorn(Math.sin(a)*(r-1),-Math.cos(a)*(r-1),i*36,15,2.4);}
+  o+=`<circle r="${r}" fill="url(#cact)"/>`;
+  for(let i=0;i<10;i++)o+=`<path transform="rotate(${18+i*36})" d="M0,-10V${-r+4}" stroke="#d9fff6" stroke-width="2" stroke-linecap="round" opacity=".75"/>`;
+  if(s==='good')o+=[0,72,144,216,288].map(a=>`<ellipse cy="-11" rx="7.5" ry="12" fill="#ff9ed8" transform="rotate(${a})"/>`).join('')+'<circle r="5" fill="#fff"/>';
+  return o;}},
+ echeveria:{ru:'Эхеверия',l:3,h:1,draw:s=>{
+  let o='';
+  [[8,52,0],[6,32,20]].forEach(([n,r,f])=>{for(let i=0;i<n;i++){const R=r*(s==='bad'?.78:1);
+   o+=`<g transform="rotate(${f+i*360/n})"><path d="M0,0C${-R*.5},${-R*.4} ${-R*.42},${-R*.85} 0,${-R*1.05}C${R*.42},${-R*.85} ${R*.5},${-R*.4} 0,0Z" fill="url(#lav)" stroke="#6b66d6" stroke-width="1.4"/>${s==='bad'&&r===52&&i%2===0?thorn(0,-R*.98,0,14,3):''}</g>`;}});
+  return o;}}
+};
+const LIGHT={3:'яркое солнце',2:'мягкий свет',1:'тень'},HUM={3:'очень влажно',2:'умеренно влажно',1:'сухо'};
+const ROWS=[3,3,2,2,1],COLS=[3,3,2,1],N=null;
+const field=['croton',N,'echeveria','cactus', N,'croton','alocasia','echeveria', 'caladium','caladium',N,'ficus', N,'ficus','alocasia','alocasia', 'caladiumW','DEAD','cactus',N];
+let sel=null;
+function judge(k,i){
+ const p=PLANTS[k],dl=ROWS[Math.floor(i/4)]-p.l,dh=COLS[i%4]-p.h,n=Math.abs(dl)+Math.abs(dh);
+ return{state:n===0?'good':n===1?'ok':'bad',off:[dh&&['drop',dh],dl&&['sun',dl]].filter(Boolean)};
+}
+const words=([t,d])=>t==='sun'?(d<0?'мало света':'слишком много света'):(d<0?'мало влаги':'слишком влажно');
+const DROP='M0,-8C2,-3 6,0 6,4A6,6 0 0 1 -6,4C-6,0 -2,-3 0,-8Z';
+const drop=(x,y,s,f)=>`<path transform="translate(${x},${y}) scale(${s})" d="${DROP}" fill="${f}"/>`;
+const sun=(x,y,s,f)=>`<g transform="translate(${x},${y}) scale(${s})"><circle r="4" fill="${f}"/>${[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M-1.5,-5.2L0,-9.5L1.5,-5.2Z" fill="${f}"/>`).join('')}</g>`;
+function sign([t,d],x,y){
+ const f=d>0?'#cf1583':'#1f6fc4';
+ return `<g transform="translate(${x},${y})"><rect x="-14" y="-8.5" width="28" height="17" rx="8.5" fill="#fff" stroke="${f}" stroke-width="1"/>${t==='sun'?sun(-5,0,.62,f):drop(-5,0,.68,f)}<path d="${d>0?'M2.5,3L6,-3.6L9.5,3Z':'M2.5,-3L6,3.6L9.5,-3Z'}" fill="${f}"/></g>`;
+}
+const signs=a=>a.map((q,n)=>sign(q,28,-34+n*19)).join('');
+function plant(k,state){
+ return `<g transform="scale(.5)" style="filter:${FILTER[state]}">${PLANTS[k].draw(state)}</g>`+(state==='good'?star(-29,-29,7,8,'url(#steel)','tw',0)+star(29,28,8,8,'url(#steel)','tw',-1.1):'');
+}
+const tile=(fit,on)=>`<rect class="tile" x="-38" y="-38" width="76" height="76" rx="10" fill="${fit==='good'?'#ffd9f0':'#f4f3f8'}" stroke="${on?'#14141c':'none'}" stroke-width="2"/>`;
+function render(){
+ let o='<text x="24" y="58" font-family="Forum,Didot,serif" font-size="32" fill="#14141c">Оранжерея</text>'+star(302,48,12)+'<text x="366" y="55" text-anchor="end" font-size="20" font-weight="500" fill="#14141c">1 240</text>';
+ o+='<path d="M14,612V150Q14,136 28,134Q150,126 195,100Q240,126 362,134Q376,136 376,150V612Z" fill="#fff" stroke="#14141c" stroke-width="2.5"/>';
+ o+=thorn(195,101,0,20,5)+[[110,126,-8],[60,131,-6]].map(([x,y,a])=>thorn(x,y,a,11,3)+thorn(390-x,y,-a,11,3)).join('');
+ for(let y=190;y<610;y+=81)o+=thorn(14,y,-90,11,3.5)+thorn(376,y,90,11,3.5);
+ o+=star(195,126,13,8,'url(#steel)');
+ COLS.forEach((n,c)=>{for(let j=0;j<n;j++)o+=drop(88+c*81+(j-(n-1)/2)*13,162,.8,'#14141c');});
+ ROWS.forEach((n,r)=>{for(let j=0;j<n;j++)o+=sun(32,219+r*81+(j-(n-1)/2)*18,.8,'#14141c');});
+ field.forEach((k,i)=>{
+  const dead=k==='DEAD',j=k&&!dead?judge(k,i):null,fit=sel!==null&&!dead&&i!==sel?judge(field[sel],i).state:null;
+  const name=dead?'Погибший каладиум':k?PLANTS[k].ru+': '+(j.off.map(words).join(', ')||'всё хорошо'):'Пустая клетка';
+  o+=`<g class="cell" data-i="${i}" tabindex="0" role="button" aria-label="${name}${fit==='good'?'. Подходит выбранному растению':''}" transform="translate(${88+(i%4)*81},${219+Math.floor(i/4)*81})">${tile(fit,sel===i)}`;
+  if(dead)o+=`<g transform="scale(.5)">${PLANTS.caladium.draw('dead')}</g>`;
+  else if(k)o+=plant(k,j.state)+signs(j.off);
+  o+='</g>';
+ });
+ document.getElementById('screen').innerHTML=o;
+}
+function card(note){
+ const el=document.getElementById('card');
+ if(note||sel===null){el.innerHTML=`<div><p>${note||'Нажми на растение, потом на клетку, куда его поставить.'}</p></div>`;return;}
+ const k=field[sel],p=PLANTS[k],j=judge(k,sel),t=j.off.map(words).join(', ')||'всё хорошо';
+ el.innerHTML=`<svg viewBox="-72 -72 144 144" aria-hidden="true">${p.draw('good')}</svg><div><h2>${p.ru}</h2><p>${t[0].toUpperCase()+t.slice(1)}</p><p class="m">Любит: ${LIGHT[p.l]}, ${HUM[p.h]}</p></div>`;
+}
+function tap(i){
+ let note='';
+ if(field[i]==='DEAD'){sel=null;note='Растение погибло. Скелет занимает клетку.';}
+ else if(sel===null){if(field[i])sel=i;}
+ else{if(sel!==i)[field[sel],field[i]]=[field[i],field[sel]];sel=null;}
+ render();card(note);
+ document.querySelector(`[data-i="${i}"]`).focus({preventScroll:true});
+}
+const scr=document.getElementById('screen');
+scr.addEventListener('click',e=>{const g=e.target.closest('.cell');if(g)tap(+g.dataset.i);});
+scr.addEventListener('keydown',e=>{const g=e.target.closest('.cell');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(+g.dataset.i);}});
+render();card();
+document.getElementById('states').innerHTML=[['good','Цветёт','Индикаторов нет, всё подходит',[]],['ok','Терпит','Одно условие не то',[['drop',-1]]],['bad','Чахнет','Условия совсем не подходят',[['drop',-1],['sun',1]]],['dead','Погибло','Скелет занимает клетку',[]]]
+.map(([s,t,d,a])=>`<figure><svg viewBox="-60 -48 120 92" aria-hidden="true">${tile()}${s==='dead'?`<g transform="scale(.5)">${PLANTS.caladium.draw(s)}</g>`:plant('caladium',s)}${signs(a)}</svg><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`).join('')
++'<ul class="signs">'+[['drop',-1],['drop',1],['sun',-1],['sun',1]].map(a=>`<li><svg viewBox="-15 -10 30 20" aria-hidden="true">${sign(a,0,0)}</svg>${words(a)[0].toUpperCase()+words(a).slice(1)}</li>`).join('')+'</ul>';
+</script>
+</body>
+</html>

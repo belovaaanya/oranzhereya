@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оранжерея: состояния растений</title>
+<link href="https://fonts.googleapis.com/css2?family=Forum&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#14141c;font:16px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:48px 32px}
+.row{display:grid;grid-template-columns:176px repeat(4,minmax(0,1fr));gap:0 24px;align-items:center}
+.head{padding-bottom:16px}.head span{text-align:center}
+h2{margin:0;font:400 28px/1.15 Forum,Didot,serif}
+.row svg{display:block;width:100%;height:auto}
+@media(max-width:720px){main{padding:24px 16px}.row{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px}.row h2,.head b{grid-column:1/-1}.row h2{margin-top:24px}.head{font-size:14px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
+<filter id="edge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".45"/></filter>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<filter id="far" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.8"/></filter>
+<filter id="ghost" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceAlpha" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="a"/>
+<feGaussianBlur in="a" stdDeviation="4.5"/><feComponentTransfer result="t"><feFuncA type="table" tableValues="1 1 1 .75 .12 0 0 0 0 0 0"/></feComponentTransfer>
+<feMorphology in="a" operator="erode" radius="1" result="e1"/><feComposite in="a" in2="e1" operator="out" result="thin"/>
+<feMorphology in="a" operator="erode" radius="5" result="e2"/><feComposite in="a" in2="e2" operator="out" result="wide"/>
+<feComposite in="t" in2="wide" operator="in"/><feGaussianBlur stdDeviation=".7" result="ink"/>
+<feGaussianBlur in="thin" stdDeviation=".5"/><feComponentTransfer result="pale"><feFuncA type="linear" slope=".34"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="a" operator="in" result="w"/>
+<feMerge><feMergeNode in="w"/><feMergeNode in="pale"/><feMergeNode in="ink"/><feMergeNode in="ink"/></feMerge></filter>
+<filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="line" x="-200%" y="-30%" width="500%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<g id="hues"></g>
+<filter id="web" x="-5%" y="-15%" width="110%" height="130%"><feGaussianBlur stdDeviation="2.4"/><feComponentTransfer result="g"><feFuncA type="linear" slope="14" intercept="-6.6"/></feComponentTransfer><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+<main id="list"></main>
+<script>
+const HEART='M0,2C-6,13 -27,15 -35,-2C-42,-20 -28,-36 -14,-46C-5,-53 1,-60 5,-72C9,-58 17,-49 26,-38C39,-22 40,-4 29,6C19,14 6,12 0,2Z';
+const PETAL='M0,2C-7,-8 -25,-20 -26,-40C-26,-57 -10,-67 7,-70C22,-60 30,-46 25,-28C20,-14 7,-8 0,2Z';
+const WAVY='M0,2C-6,13 -20,14 -26,5C-30,1 -40,2 -38,-8C-37,-14 -31,-15 -34,-22C-37,-29 -31,-33 -26,-33C-20,-34 -23,-42 -17,-46C-10,-50 -2,-58 3,-74C8,-61 13,-54 21,-50C28,-46 23,-39 28,-35C35,-31 38,-26 34,-20C31,-15 39,-12 38,-5C37,3 29,2 24,7C17,14 6,12 0,2Z';
+const LANCE='M0,2C-8,-10 -19,-26 -15,-44C-12,-56 -4,-64 1,-74C7,-62 14,-54 16,-42C18,-26 8,-10 0,2Z';
+const NAMES={good:'цветёт',ok:'терпит',bad:'чахнет',dead:'погибло'};
+
+function star(x,y,r,n=8,fill='#14141c',cls='',delay=0){
+  let p='';
+  for(let i=0;i<n*2;i++){
+    const a=i*Math.PI/n, k=i%2?r*.16:(n===8&&i%4===2?r*.58:r);
+    p+=(i?'L':'M')+(x+Math.sin(a)*k).toFixed(1)+','+(y-Math.cos(a)*k).toFixed(1);
+  }
+  return `<path d="${p}Z" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/>`;
+}
+const thorn=(x,y,a,l=13,w=2.6,f='#14141c')=>`<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a})" d="M${-w},0Q0,-3 0,${-l}Q0,-3 ${w},0Z" fill="${f}"/>`;
+
+
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const HUES={
+ pink:['#ff5a9d','#ff97c3','#ffc9df','#ffeef5'],
+ mint:['#12c299','#5fd9bb','#abeedb','#e6fbf5'],
+ aqua:['#17bdb8','#66d6d3','#b2edeb','#e6faf9'],
+ lav:['#a07bf2','#c0a5f8','#dccbfd','#f4eeff'],
+ sky:['#58a6f7','#93c7fb','#c4e0fd','#edf6ff'],
+ orchid:['#e35fd0','#f09ae3','#f9cdf2','#fde8fa'],
+ pale:['#9fe6d2','#cdf4e8','#e6faf4','#f2fdf9'],
+ white:['#4fcfb0','#c6f2e6','#f8fefc','#cdf1e7'],
+ ink:['#14141c','#5d5d69','#b4b4be','#e6e6ec']};
+const GRADS=Object.entries(HUES).flatMap(([h,c])=>[[h,c],[h+'-ok',c.map(x=>mix(x,'#c9cad1',.66))]]);
+document.getElementById('hues').outerHTML=GRADS.map(([id,c])=>`<radialGradient id="h-${id}" gradientUnits="userSpaceOnUse" cx="0" cy="-4" r="70">${[0,.24,.56,.92].map((o,i)=>`<stop offset="${o}" stop-color="${c[i]}"/>`).join('')}</radialGradient>`).join('');
+const paint=(h,state)=>`url(#h-${state==='bad'?'ink':state==='ok'?h+'-ok':h})`;
+const FAR=2,MID=1,NEAR=0;
+/* Жилки сужаются к концу: [x0,y0, изгиб, x1,y1, толщина] */
+const vein=([x0,y0,cx,cy,x1,y1,w])=>`M${x0-w},${y0}Q${cx-w*.6},${cy} ${x1},${y1}Q${cx+w*.6},${cy} ${x0+w},${y0}Z`;
+const VEINS=new Map([
+ [HEART,[[0,-3,-1,-34,4.5,-66,1.3],[0,-7,-14,-9,-26,-3,.8],[0,-7,13,-11,23,-6,.8],[0,-18,-14,-24,-26,-27,.8],[0,-18,13,-25,27,-26,.8],[0,-31,-7,-39,-13,-42,.7],[1,-33,9,-42,16,-44,.7]]],
+ [WAVY,[[0,-3,-1,-34,3,-68,1.4],[0,-10,-15,-13,-29,-9,.8],[0,-10,15,-14,29,-7,.8],[0,-24,-13,-30,-24,-31,.8],[0,-24,13,-31,25,-32,.8],[1,-38,-6,-45,-13,-47,.7],[1,-38,9,-46,17,-47,.7]]],
+ [PETAL,[[0,-4,-2,-34,5,-65,1.2],[0,-22,-8,-34,-17,-42,.7],[0,-22,9,-32,18,-38,.7],[1,-37,-4,-48,-10,-56,.6],[1,-37,9,-46,17,-52,.6]]],
+ [LANCE,[[0,-4,-1,-36,1,-70,1.2],[0,-20,-5,-29,-10,-36,.6],[0,-20,6,-29,11,-35,.6],[0,-36,-5,-45,-9,-51,.6],[0,-36,6,-45,10,-50,.6]]]]);
+const tone=(h,state)=>state==='bad'?HUES.ink:state==='ok'?HUES[h].map(x=>mix(x,'#c9cad1',.66)):HUES[h];
+/* Лист: форма, тон, угол, размер, глубина, с какого роста виден, отступ от центра, ширина */
+function leaves(state,size,list,{veins=true,ink='#fff'}={}){
+ const bad=state==='bad',dead=state==='dead',shown=list.filter(p=>p[5]<=size);
+ const put=([sh,,a,k,,,d=8,w=1],t)=>`<g transform="rotate(${a+(bad?10:0)}) translate(0,${-d}) scale(${(k*w*(bad?.76:dead&&sh===HEART?.84:1)).toFixed(3)},${(k*(bad?.88:1)).toFixed(3)})">${t}</g>`;
+ if(dead)return `<g filter="url(#ghost)">${shown.filter(p=>p[4]!==FAR&&!(p[0]===HEART&&p[3]<.5)).map(p=>put(p,`<path d="${p[0]}"/>`)).join('')}<circle r="17"/></g>`;
+ const fill=p=>`<path d="${p[0]}" fill="${paint(p[1],state)}"/>`;
+ const glow=shown.filter(p=>p[4]!==FAR).map(p=>put(p,fill(p))).join('');
+ const draw=p=>{
+  if(p[4]===FAR)return put(p,`<g filter="url(#far)" opacity=".5">${fill(p)}</g>`);
+  if(p[4]===MID)return put(p,`<g filter="url(#soft)" opacity=".7">${fill(p)}</g>`);
+  return put(p,`<g filter="url(#edge)">${fill(p)}</g>`+(veins?`<path d="${VEINS.get(p[0]).map(vein).join('')}" fill="${ink}" opacity=".85"/>`:''));
+ };
+ return `<g filter="url(#halo)" opacity=".45">${glow}</g>`+shown.filter(p=>p[4]===FAR).map(draw).join('')+`<circle r="${size===1?4:9}" fill="${tone(shown[0][1],state)[0]}" opacity=".7" filter="url(#soft)"/>`+shown.filter(p=>p[4]!==FAR).map(draw).join('');
+}
+const fan=(sh,h,rows)=>rows.map(([a,k,depth,z,d,w])=>[sh,h,a,k,depth,z,d,w]);
+const ring=(sh,h,n,k,from,depth,z,w=1)=>Array.from({length:n},(_,i)=>[sh,h,from+i*360/n+(i%2?5:-4),k*(i%3===1?.95:1),depth,z,2,w]);
+const bloom=(state,h,n,k,x=0,y=0)=>`<g transform="translate(${x},${y})">${leaves(state,3,ring(PETAL,h,n,k,0,NEAR,1,.85),{veins:false})}</g>`;
+const PLANTS={
+ croton:{ru:'Кротон',l:3,h:3,draw:(s,z=3)=>leaves(s,z,[...fan(LANCE,'lav',[[30,1,FAR,3,2,1.4],[250,1,FAR,3,2,1.4],[-74,.92,NEAR,2,2,1.45],[70,.98,NEAR,1,2,1.45],[142,.9,NEAR,2,2,1.45],[212,.96,NEAR,1,2,1.45],[-4,1.06,NEAR,1,2,1.45]])])},
+ caladium:{ru:'Каладиум',l:2,h:3,draw:(s,z=3)=>leaves(s,z,fan(HEART,'pink',[[-4,.8,FAR,3,11,.9],[122,.8,FAR,3,11,.9],[-56,.88,NEAR,2,11,.84],[58,.94,NEAR,1,11,.84],[186,.88,NEAR,1,11,.84]]))},
+ caladiumW:{ru:'Белый каладиум',l:1,h:3,draw:(s,z=3)=>leaves(s,z,fan(HEART,'white',[[-26,.78,FAR,3,11],[92,.78,FAR,3,11],[-90,.8,NEAR,2,12,.8],[132,.7,NEAR,3,12,.8],[200,.84,NEAR,1,12,.8],[24,.96,NEAR,1,11,.84]]),{ink:s==='bad'?'#fff':'#7fd6c0'})},
+ alocasia:{ru:'Алоказия',l:2,h:3,draw:(s,z=3)=>leaves(s,z,fan(HEART,'aqua',[[-30,.8,FAR,3,9,.76],[120,.78,FAR,3,9,.76],[-66,.6,NEAR,2,13,.8],[124,.56,NEAR,3,13,.8],[214,.84,NEAR,1,11,.74],[32,1.02,NEAR,1,9,.76]]))},
+ ficus:{ru:'Фикус',l:2,h:2,draw:(s,z=3)=>leaves(s,z,fan(PETAL,'mint',[[-78,.96,NEAR,2,2],[102,1,NEAR,2,2],[196,1,NEAR,1,2],[14,1.04,NEAR,1,2]]))},
+ cactus:{ru:'Кактус',l:3,h:1,draw:(s,z=3)=>{
+  const R=s==='bad'?48:58,c=tone('mint',s),n=z===1?6:9,line=s==='dead'?'#14141c':c[0];
+  const spines=Array.from({length:n},(_,i)=>`<g transform="rotate(${20+i*360/n}) translate(0,${-R+2})">${[-28,0,28].map(t=>`<path transform="rotate(${t})" d="M-1,2L0,-14L1,2Z" fill="${line}"/>`).join('')}</g>`).join('');
+  const ribs=(f,extra='')=>`<path d="${Array.from({length:9},(_,i)=>{const a=(i*40)*Math.PI/180,b=a+.22,q=(t,l)=>[Math.sin(t)*l,-Math.cos(t)*l];const [x0,y0]=q(a,12),[cx,cy]=q(b,R*.6),[x1,y1]=q(a,R-3);return vein([x0,y0,cx,cy,x1,y1,1.2].map(v=>+v.toFixed(1)));}).join('')}" fill="${f}" ${extra}/>`;
+  if(s==='dead')return `<g filter="url(#ghost)">${spines}<path d="M${Array.from({length:9},(_,i)=>{const p=(t,l)=>`${(Math.sin(t)*l).toFixed(1)},${(-Math.cos(t)*l).toFixed(1)}`,a=i*Math.PI/4.5;return `${i?'':p(a,R-8)}Q${p(a+.35,R+14)} ${p(a+Math.PI/4.5,R-8)}`;}).join('')}Z"/></g>`;
+  const paintC=paint('mint',s),body=`<circle r="${R}" fill="${paintC}"/>`;
+  return `<g filter="url(#halo)" opacity=".45">${body}</g>${spines}<g filter="url(#edge)">${body}</g>${ribs('#fff','opacity=".55" filter="url(#soft)" stroke="#fff" stroke-width="3"')}${ribs('#fff','opacity=".9"')}`+(s!=='bad'&&z>1?bloom(s,'pale',7,.4):'');}},
+ echeveria:{ru:'Эхеверия',l:3,h:1,draw:(s,z=3)=>leaves(s,z,[...ring(PETAL,'pink',8,1.04,22,FAR,3,.95),...ring(PETAL,'pink',8,.94,0,MID,2,.95),...ring(PETAL,'pink',7,.68,20,NEAR,1,.95),...ring(PETAL,'pink',5,.36,46,NEAR,1,.95)],{veins:false})},
+ princess:{ru:'Филодендрон Розовая принцесса',l:2,h:3,rare:80,draw:(s,z=3)=>leaves(s,z,fan(HEART,'orchid',[[45,.8,FAR,3,11],[225,.8,FAR,3,11],[-84,.78,NEAR,2,13,.76],[96,.8,NEAR,2,13,.76],[186,.84,NEAR,1,13,.76],[6,.96,NEAR,1,11,.8]]))},
+ ariocarpus:{ru:'Ариокарпус',l:3,h:1,rare:120,draw:(s,z=3)=>leaves(s,z,[...ring(LANCE,'aqua',8,1.04,20,MID,2,1.2),...ring(LANCE,'aqua',7,.78,0,NEAR,1,1.3)],{veins:false})+(s==='good'||s==='ok'?bloom(s,'pale',8,.38):'')},
+ monstera:{ru:'Монстера Альбо',l:2,h:2,rare:160,draw:(s,z=3)=>leaves(s,z,[...fan(WAVY,'mint',[[0,.9,FAR,3],[120,.86,FAR,3]]),...fan(WAVY,'pale',[[182,.74,NEAR,2,13,.9]]),...fan(WAVY,'mint',[[-62,.9,NEAR,1,11,.86],[56,.96,NEAR,1,10,.86]])])},
+ anthurium:{ru:'Антуриум хрустальный',l:1,h:3,rare:200,draw:(s,z=3)=>leaves(s,z,fan(HEART,'sky',[[36,.8,FAR,3,11],[-96,.8,FAR,3,11],[104,.76,NEAR,2,13,.86],[222,.86,NEAR,1,12,.86],[-20,.98,NEAR,1,10,.9]]))}
+};
+const RARE=Object.keys(PLANTS).filter(k=>PLANTS[k].rare);
+const LIGHT={3:'яркое солнце',2:'мягкий свет',1:'тень'},HUM={3:'очень влажно',2:'влажно',1:'сухо'};
+const ROWS=[3,3,2,2,1],COLS=[1,2,3,3],N=null;
+function judge(k,i){
+ const p=PLANTS[k],dl=p.l-ROWS[Math.floor(i/4)],dh=p.h-COLS[i%4],n=Math.abs(dl)+Math.abs(dh);
+ return{state:n===0?'good':n===1&&!p.rare?'ok':'bad',off:[dh&&['drop',dh,p.h],dl&&['sun',dl,p.l]].filter(Boolean)};
+}
+const words=([t,d])=>(d>0?'больше ':'меньше ')+(t==='sun'?'солнца':'влаги');
+const wish=off=>off.length?'Хочет '+off.map(words).join(' и '):'Всё хорошо';
+const DROP='M0,-8C2,-3 6,0 6,4A6,6 0 0 1 -6,4C-6,0 -2,-3 0,-8Z';
+/* Знак условия: 3 полный, 2 наполовину, 1 пустой */
+const GI='#14141c';
+const drop=(x,y,s,n)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="${DROP}" fill="${n===3?GI:'#fff'}" stroke="${GI}" stroke-width="1.3"/>${n===2?`<path d="M-6,3H6V4A6,6 0 0 1 -6,4Z" fill="${GI}"/>`:''}</g>`;
+const sun=(x,y,s,n)=>`<g transform="translate(${x},${y}) scale(${s})"><circle r="4.2" fill="${n===3?GI:'#fff'}" stroke="${GI}" stroke-width="1.3"/>${n===2?`<path d="M-4.2,0A4.2,4.2 0 0 0 4.2,0Z" fill="${GI}"/>`:''}${[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M-1.3,-6.2L0,${n===3?-12:-9.4}L1.3,-6.2Z" fill="${GI}" opacity="${n===1?0:1}"/>`).join('')}${n===1?[0,45,90,135,180,225,270,315].map(a=>`<circle transform="rotate(${a})" cy="-7.6" r=".75" fill="${GI}"/>`).join(''):''}</g>`;
+function sign([t,,n],x,y){return `<g transform="translate(${x},${y})"><circle r="10.5" fill="#fff"/>${t==='sun'?sun(0,0,.78,n):drop(0,0,.92,n)}</g>`;}
+const signs=a=>a.map((q,n)=>sign(q,29,-31+n*21)).join('');
+
+
+const STATES=[['good','Супер'],['ok','Терпит'],['bad','Чахнет'],['dead','Умерло']];
+document.getElementById('list').innerHTML=`<div class="row head"><b></b>${STATES.map(s=>`<span>${s[1]}</span>`).join('')}</div>`+
+ ['caladium','caladiumW','alocasia','croton','ficus','echeveria','cactus'].map(k=>`<div class="row"><h2>${PLANTS[k].ru}</h2>${STATES.map(([s,t])=>`<svg viewBox="-94 -94 188 188" role="img" aria-label="${PLANTS[k].ru}: ${t.toLowerCase()}">${PLANTS[k].draw(s,3)}</svg>`).join('')}</div>`).join('');
+</script></body></html>
