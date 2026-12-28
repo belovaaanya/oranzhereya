@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оранжерея: сад с одного растения</title>
+<link href="https://fonts.googleapis.com/css2?family=Forum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14141c;--muted:#14141c;--paper:#fff;--line:#cfcdd9;--display:'Forum',Didot,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:32px 24px 48px;display:flex;flex-wrap:wrap;gap:48px;justify-content:center;align-items:flex-start}
+.phone{width:390px;max-width:100%;border-radius:44px;overflow:hidden;background:#fff;border:1px solid rgb(20 20 28/.12)}
+#screen{display:block;width:100%;height:auto}
+.states{flex:1 1 420px;max-width:560px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{padding-top:8px}
+figcaption b{display:block;font:400 26px/1.15 var(--display)}
+figcaption span{color:var(--muted);font-size:14px}
+.phone{background:#fff}
+.card{display:flex;flex-wrap:wrap;gap:16px;align-items:center;align-content:flex-start;min-height:240px;padding:8px 24px 32px}
+.card h2{margin:0;font:400 27px/1.15 var(--display)}
+.card p{margin:4px 0 0;font-size:15px}
+.card .text{flex:1;min-width:0}
+.card .art{width:80px;height:80px;flex:none;overflow:visible}
+.card button{position:relative;min-height:56px;padding:0 24px;border:0;background:none;color:#fff;font:500 16px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer;transition:transform .1s ease-out}
+.card button:active{transform:scale(.97)}
+.card button>span{position:relative;white-space:nowrap}.row button>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.card button.ghost,.card button.glow{color:var(--ink)}
+.card button.glow::before{content:'';position:absolute;inset:-6px 0;background:radial-gradient(closest-side,#ffd9e7,#ffecf3 55%,rgb(255 236 243/0))}
+.card button.glow.can::before{background:radial-gradient(closest-side,#ff86b7,#ffb9d5 48%,rgb(255 201 223/0))}
+.row{display:flex;gap:8px;width:100%}.row button{flex:1;padding:0 8px}
+.shop{width:100%}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.card .item{padding:0;background:none;color:var(--ink);border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:12px}.card .item .art{width:64px;height:64px}
+.restart{min-height:44px;margin-top:16px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rules{flex:1 1 340px;max-width:460px}.rules h1{font:400 32px/1.15 var(--display);margin:0 0 16px}
+.rules p{margin:0 0 16px}.rules ol{margin:0 0 24px;padding-left:20px}.rules li+li{margin-top:12px}.rules .signs li{margin:0}
+#screen{touch-action:none;user-select:none;-webkit-user-select:none}
+.fx{transform-box:fill-box;transform-origin:center}
+.pop{animation:pop .35s ease-out}.hit{animation:hit .3s linear}.up{animation:up 1s ease-out forwards}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}}
+@keyframes hit{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes up{to{transform:translateY(-26px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop,.hit{animation:none}}
+.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;grid-column:1/-1;margin:0;padding:0;list-style:none;font-size:15px}
+.signs li{display:flex;align-items:center;gap:12px}.signs svg{width:36px;height:24px;flex:none}
+.cell{cursor:pointer;outline:none}.cell .tile{transition:fill .12s}.cell:focus-visible .tile{stroke:var(--ink);stroke-width:1.5;stroke-opacity:.6}
+.plant{cursor:pointer;outline:none}
+.plant:focus-visible .tile{stroke:var(--ink);stroke-width:2.5}
+.gone{opacity:0;animation:gone 1.6s ease-out}@keyframes gone{0%,30%{opacity:1}}
+.aim{transition:opacity .15s}.aim.on{opacity:0}
+.tw{animation:tw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tw{0%,100%{transform:scale(.45)}50%{transform:scale(1.1)}}
+@media(max-width:480px){main{padding:0 0 32px;gap:24px}.phone{border:0;border-radius:0}.rules{padding:0 24px}}
+@media(prefers-reduced-motion:reduce){.tw{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
+<filter id="edge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".45"/></filter>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<filter id="far" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.8"/></filter>
+<filter id="ghost" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceAlpha" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="a"/>
+<feGaussianBlur in="a" stdDeviation="4.5"/><feComponentTransfer result="t"><feFuncA type="table" tableValues="1 1 1 .75 .12 0 0 0 0 0 0"/></feComponentTransfer>
+<feMorphology in="a" operator="erode" radius="1" result="e1"/><feComposite in="a" in2="e1" operator="out" result="thin"/>
+<feMorphology in="a" operator="erode" radius="5" result="e2"/><feComposite in="a" in2="e2" operator="out" result="wide"/>
+<feComposite in="t" in2="wide" operator="in"/><feGaussianBlur stdDeviation=".7" result="ink"/>
+<feGaussianBlur in="thin" stdDeviation=".5"/><feComponentTransfer result="pale"><feFuncA type="linear" slope=".34"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="a" operator="in" result="w"/>
+<feMerge><feMergeNode in="w"/><feMergeNode in="pale"/><feMergeNode in="ink"/><feMergeNode in="ink"/></feMerge></filter>
+<filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="line" x="-200%" y="-30%" width="500%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<g id="hues"></g>
+<filter id="web" x="-5%" y="-15%" width="110%" height="130%"><feGaussianBlur stdDeviation="2.4"/><feComponentTransfer result="g"><feFuncA type="linear" slope="14" intercept="-6.6"/></feComponentTransfer><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+
+<main>
+<div class="phone"><svg id="screen" viewBox="0 0 390 561" role="group" aria-label="Поле оранжереи"></svg><div class="card" id="card" aria-live="polite" aria-atomic="true"></div></div>
+<button class="restart" id="restart">Начать с первого сада</button>
+</main>
+<script>
+const HEART='M0,2C-6,13 -27,15 -35,-2C-42,-20 -28,-36 -14,-46C-5,-53 1,-60 5,-72C9,-58 17,-49 26,-38C39,-22 40,-4 29,6C19,14 6,12 0,2Z';
+const PETAL='M0,2C-7,-8 -25,-20 -26,-40C-26,-57 -10,-67 7,-70C22,-60 30,-46 25,-28C20,-14 7,-8 0,2Z';
+const WAVY='M0,2C-6,13 -20,14 -26,5C-30,1 -40,2 -38,-8C-37,-14 -31,-15 -34,-22C-37,-29 -31,-33 -26,-33C-20,-34 -23,-42 -17,-46C-10,-50 -2,-58 3,-74C8,-61 13,-54 21,-50C28,-46 23,-39 28,-35C35,-31 38,-26 34,-20C31,-15 39,-12 38,-5C37,3 29,2 24,7C17,14 6,12 0,2Z';
+const LANCE='M0,2C-8,-10 -19,-26 -15,-44C-12,-56 -4,-64 1,-74C7,-62 14,-54 16,-42C18,-26 8,-10 0,2Z';
+const NAMES={good:'цветёт',ok:'терпит',bad:'чахнет',dead:'погибло'};
+
+function star(x,y,r,n=8,fill='#14141c',cls='',delay=0){
+  let p='';
+  for(let i=0;i<n*2;i++){
+    const a=i*Math.PI/n, k=i%2?r*.16:(n===8&&i%4===2?r*.58:r);
+    p+=(i?'L':'M')+(x+Math.sin(a)*k).toFixed(1)+','+(y-Math.cos(a)*k).toFixed(1);
+  }
+  return `<path d="${p}Z" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/>`;
+}
+const thorn=(x,y,a,l=13,w=2.6,f='#14141c')=>`<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a})" d="M${-w},0Q0,-3 0,${-l}Q0,-3 ${w},0Z" fill="${f}"/>`;
+
+
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const HUES={
+ pink:['#ff3f98','#ff86bf','#ffc2df','#ffecf5'],
+ orange:['#ff7417','#ffa059','#ffcfa6','#fff1e4'],
+ red:['#f5304a','#ff7381','#ffb7bc','#ffebec'],
+ lime:['#93cc00','#bfe83f','#def795','#f5fddb'],
+ blue:['#1c56f7','#6190ff','#adc5ff','#e7eeff'],
+ sky:['#17aef2','#6bcdfa','#b5e6fd','#e9f8ff'],
+ lav:['#9172f5','#b9a3fb','#dacdfe','#f3eeff'],
+ white:['#a9aec6','#dcdfec','#f3f4fa','#d9dcea'],
+ violet:['#b32ff0','#d07cf8','#e7bdfc','#f8eafe'],
+ green:['#0aa866','#58cf9b','#aeebcf','#e6faf0'],
+ teal:['#07aaa6','#59d0cc','#aeebe8','#e6faf9'],
+ pale:['#a9aec6','#e4e6f1','#f6f7fc','#ffffff'],
+ ink:['#14141c','#5d5d69','#b4b4be','#e6e6ec']};
+for(const h of Object.keys(HUES))if(h!=='ink')HUES[h+'-v']=[HUES[h][3],HUES[h][3],HUES[h][2],HUES[h][0]];
+let variegated=false;
+const GRADS=Object.entries(HUES).flatMap(([h,c])=>[[h,c],[h+'-ok',c.map(x=>mix(x,'#c9cad1',.66))]]);
+document.getElementById('hues').outerHTML=GRADS.map(([id,c])=>`<radialGradient id="h-${id}" gradientUnits="userSpaceOnUse" cx="0" cy="-4" r="70">${[0,.24,.56,.92].map((o,i)=>`<stop offset="${o}" stop-color="${c[i]}"/>`).join('')}</radialGradient>`).join('');
+const paint=(h,state)=>`url(#h-${state==='bad'?'ink':state==='ok'?h+'-ok':h})`;
+const FAR=2,MID=1,NEAR=0;
+/* Жилки сужаются к концу: [x0,y0, изгиб, x1,y1, толщина] */
+const vein=([x0,y0,cx,cy,x1,y1,w])=>`M${x0-w},${y0}Q${cx-w*.6},${cy} ${x1},${y1}Q${cx+w*.6},${cy} ${x0+w},${y0}Z`;
+const VEINS=new Map([
+ [HEART,[[0,-3,-1,-34,4.5,-66,1.3],[0,-7,-14,-9,-26,-3,.8],[0,-7,13,-11,23,-6,.8],[0,-18,-14,-24,-26,-27,.8],[0,-18,13,-25,27,-26,.8],[0,-31,-7,-39,-13,-42,.7],[1,-33,9,-42,16,-44,.7]]],
+ [WAVY,[[0,-3,-1,-34,3,-68,1.4],[0,-10,-15,-13,-29,-9,.8],[0,-10,15,-14,29,-7,.8],[0,-24,-13,-30,-24,-31,.8],[0,-24,13,-31,25,-32,.8],[1,-38,-6,-45,-13,-47,.7],[1,-38,9,-46,17,-47,.7]]],
+ [PETAL,[[0,-4,-2,-34,5,-65,1.2],[0,-22,-8,-34,-17,-42,.7],[0,-22,9,-32,18,-38,.7],[1,-37,-4,-48,-10,-56,.6],[1,-37,9,-46,17,-52,.6]]],
+ [LANCE,[[0,-4,-1,-36,1,-70,1.2],[0,-20,-5,-29,-10,-36,.6],[0,-20,6,-29,11,-35,.6],[0,-36,-5,-45,-9,-51,.6],[0,-36,6,-45,10,-50,.6]]]]);
+const tone=(h,state)=>state==='bad'?HUES.ink:state==='ok'?HUES[h].map(x=>mix(x,'#c9cad1',.66)):HUES[h];
+/* Лист: форма, тон, угол, размер, глубина, с какого роста виден, отступ от центра, ширина */
+function leaves(state,size,list,{veins=true,ink='#fff'}={}){
+ if(variegated)list=list.map((p,i)=>i%2?[p[0],p[1]+'-v',...p.slice(2)]:p);
+ const bad=state==='bad',dead=state==='dead',shown=list.filter(p=>p[5]<=size);
+ const put=([sh,,a,k,,,d=8,w=1],t)=>`<g transform="rotate(${a+(bad?10:0)}) translate(0,${-d}) scale(${(k*w*(bad?.76:dead&&sh===HEART?.84:1)).toFixed(3)},${(k*(bad?.88:1)).toFixed(3)})">${t}</g>`;
+ if(dead)return `<g filter="url(#ghost)">${shown.filter(p=>p[4]!==FAR&&!(p[0]===HEART&&p[3]<.5)).map(p=>put(p,`<path d="${p[0]}"/>`)).join('')}<circle r="17"/></g>`;
+ const fill=p=>`<path d="${p[0]}" fill="${paint(p[1],state)}"/>`;
+ const glow=shown.filter(p=>p[4]!==FAR).map(p=>put(p,fill(p))).join('');
+ const draw=p=>{
+  if(p[4]===FAR)return put(p,`<g filter="url(#far)" opacity=".5">${fill(p)}</g>`);
+  if(p[4]===MID)return put(p,`<g filter="url(#soft)" opacity=".7">${fill(p)}</g>`);
+  return put(p,`<g filter="url(#edge)">${fill(p)}</g>`+(veins?`<path d="${VEINS.get(p[0]).map(vein).join('')}" fill="${p[1].endsWith('-v')&&!bad?tone(p[1].slice(0,-2),state)[0]:ink}" opacity=".85"/>`:''));
+ };
+ return `<g filter="url(#halo)" opacity=".45">${glow}</g>`+shown.filter(p=>p[4]===FAR).map(draw).join('')+`<circle r="${size===1?4:9}" fill="${tone(shown[0][1].replace('-v',''),state)[0]}" opacity=".7" filter="url(#soft)"/>`+shown.filter(p=>p[4]!==FAR).map(draw).join('');
+}
+const fan=(sh,h,rows)=>rows.map(([a,k,depth,z,d,w])=>[sh,h,a,k,depth,z,d,w]);
+const ring=(sh,h,n,k,from,depth,z,w=1)=>Array.from({length:n},(_,i)=>[sh,h,from+i*360/n+(i%2?5:-4),k*(i%3===1?.95:1),depth,z,2,w]);
+const bloom=(state,h,n,k,x=0,y=0)=>`<g transform="translate(${x},${y})">${leaves(state,3,ring(PETAL,h,n,k,0,NEAR,1,.85),{veins:false})}</g>`;
+const PLANTS={
+ croton:{ru:'Кротон',l:[3,3],h:[2,3],draw:(s,z=3)=>leaves(s,z,[...fan(LANCE,'orange',[[30,1,FAR,3,2,1.4],[250,1,FAR,3,2,1.4],[-74,.92,NEAR,2,2,1.45],[70,.98,NEAR,1,2,1.45],[142,.9,NEAR,2,2,1.45],[212,.96,NEAR,1,2,1.45],[-4,1.06,NEAR,1,2,1.45]])])},
+ caladium:{ru:'Каладиум',l:[2,2],h:[2,3],draw:(s,z=3)=>leaves(s,z,fan(HEART,'pink',[[-4,.8,FAR,3,11,.9],[122,.8,FAR,3,11,.9],[-56,.88,NEAR,2,11,.84],[58,.94,NEAR,1,11,.84],[186,.88,NEAR,1,11,.84]]))},
+ caladiumW:{ru:'Белый каладиум',l:[1,2],h:[3,3],draw:(s,z=3)=>leaves(s,z,fan(HEART,'white',[[-26,.78,FAR,3,11],[92,.78,FAR,3,11],[-90,.8,NEAR,2,12,.8],[132,.7,NEAR,3,12,.8],[200,.84,NEAR,1,12,.8],[24,.96,NEAR,1,11,.84]]),{ink:s==='bad'?'#fff':'#9aa0bd'})},
+ alocasia:{ru:'Алоказия',l:[2,3],h:[3,3],draw:(s,z=3)=>leaves(s,z,fan(HEART,'blue',[[-30,.8,FAR,3,9,.76],[120,.78,FAR,3,9,.76],[-66,.6,NEAR,2,13,.8],[124,.56,NEAR,3,13,.8],[214,.84,NEAR,1,11,.74],[32,1.02,NEAR,1,9,.76]]))},
+ ficus:{ru:'Фикус',l:[2,3],h:[2,2],draw:(s,z=3)=>leaves(s,z,fan(PETAL,'lime',[[-78,.96,NEAR,2,2],[102,1,NEAR,2,2],[196,1,NEAR,1,2],[14,1.04,NEAR,1,2]]))},
+ cactus:{ru:'Кактус',l:[3,3],h:[1,1],draw:(s,z=3)=>{
+  const R=s==='bad'?48:58,c=tone('sky',s),n=z===1?6:9,line=s==='dead'?'#14141c':c[0];
+  const spines=Array.from({length:n},(_,i)=>`<g transform="rotate(${20+i*360/n}) translate(0,${-R+2})">${[-28,0,28].map(t=>`<path transform="rotate(${t})" d="M-1,2L0,-14L1,2Z" fill="${line}"/>`).join('')}</g>`).join('');
+  const ribs=(f,extra='')=>`<path d="${Array.from({length:9},(_,i)=>{const a=(i*40)*Math.PI/180,b=a+.22,q=(t,l)=>[Math.sin(t)*l,-Math.cos(t)*l];const [x0,y0]=q(a,12),[cx,cy]=q(b,R*.6),[x1,y1]=q(a,R-3);return vein([x0,y0,cx,cy,x1,y1,1.2].map(v=>+v.toFixed(1)));}).join('')}" fill="${f}" ${extra}/>`;
+  if(s==='dead')return `<g filter="url(#ghost)">${spines}<path d="M${Array.from({length:9},(_,i)=>{const p=(t,l)=>`${(Math.sin(t)*l).toFixed(1)},${(-Math.cos(t)*l).toFixed(1)}`,a=i*Math.PI/4.5;return `${i?'':p(a,R-8)}Q${p(a+.35,R+14)} ${p(a+Math.PI/4.5,R-8)}`;}).join('')}Z"/></g>`;
+  const paintC=paint(variegated?'sky-v':'sky',s),body=`<circle r="${R}" fill="${paintC}"/>`;
+  return `<g filter="url(#halo)" opacity=".45">${body}</g>${spines}<g filter="url(#edge)">${body}</g>${ribs('#fff','opacity=".55" filter="url(#soft)" stroke="#fff" stroke-width="3"')}${ribs(variegated&&s!=='bad'?c[0]:'#fff','opacity=".9"')}`+(s!=='bad'&&z>1?bloom(s,'pale',7,.4):'');}},
+ echeveria:{ru:'Эхеверия',l:[2,3],h:[1,1],draw:(s,z=3)=>leaves(s,z,[...ring(PETAL,'lav',8,1.04,22,FAR,3,.95),...ring(PETAL,'lav',8,.94,0,MID,2,.95),...ring(PETAL,'lav',7,.68,20,NEAR,1,.95),...ring(PETAL,'lav',5,.36,46,NEAR,1,.95)],{veins:false})},
+ princess:{ru:'Филодендрон Розовая принцесса',l:[2,2],h:[3,3],rare:500,draw:(s,z=3)=>leaves(s,z,fan(HEART,'red',[[45,.8,FAR,3,11],[225,.8,FAR,3,11],[-84,.78,NEAR,2,13,.76],[96,.8,NEAR,2,13,.76],[186,.84,NEAR,1,13,.76],[6,.96,NEAR,1,11,.8]]))},
+ ariocarpus:{ru:'Ариокарпус',l:[3,3],h:[1,1],rare:900,draw:(s,z=3)=>leaves(s,z,[...ring(LANCE,'violet',8,1.04,20,MID,2,1.2),...ring(LANCE,'violet',7,.78,0,NEAR,1,1.3)],{veins:false})+(s==='good'||s==='ok'?bloom(s,'pale',8,.38):'')},
+ monstera:{ru:'Монстера Альбо',l:[2,2],h:[2,2],rare:1400,draw:(s,z=3)=>leaves(s,z,[...fan(WAVY,'green',[[0,.9,FAR,3],[120,.86,FAR,3]]),...fan(WAVY,'pale',[[182,.74,NEAR,2,13,.9]]),...fan(WAVY,'green',[[-62,.9,NEAR,1,11,.86],[56,.96,NEAR,1,10,.86]])])},
+ anthurium:{ru:'Антуриум хрустальный',l:[1,2],h:[3,3],rare:2000,draw:(s,z=3)=>leaves(s,z,fan(HEART,'teal',[[36,.8,FAR,3,11],[-96,.8,FAR,3,11],[104,.76,NEAR,2,13,.86],[222,.86,NEAR,1,12,.86],[-20,.98,NEAR,1,10,.9]]))}
+};
+/* Вариегатный сорт: те же условия, доход вдвое больше */
+for(const [k,p] of Object.entries(PLANTS))if(!p.rare)PLANTS[k+'V']={...p,up:true,ru:p.ru+(p.ru.endsWith('я')?' вариегатная':' вариегатный'),draw:(...a)=>{variegated=true;try{return p.draw(...a);}finally{variegated=false;}}};
+const TONE={croton:'orange',caladium:'pink',caladiumW:'white',alocasia:'blue',ficus:'lime',cactus:'sky',echeveria:'lav',princess:'red',ariocarpus:'violet',monstera:'green',anthurium:'teal'},toneOf=k=>HUES[TONE[k.replace(/V$/,'')]];
+const RARE=Object.keys(PLANTS).filter(k=>PLANTS[k].rare);
+const LIGHT={3:'яркое солнце',2:'мягкий свет',1:'тень'},HUM={3:'очень влажно',2:'влажно',1:'сухо'};
+/* Сколько шагов от клетки до зоны комфорта [от, до] */
+const gap=([a,b],v)=>v<a?a-v:v>b?b-v:0;
+const DROP='M0,-8C2,-3 6,0 6,4A6,6 0 0 1 -6,4C-6,0 -2,-3 0,-8Z';
+/* Знак условия: 3 полный, 2 наполовину, 1 пустой */
+const GI='#14141c';
+const drop=(x,y,s,n)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="${DROP}" fill="${n===3?GI:'#fff'}" stroke="${GI}" stroke-width="1.3"/>${n===2?`<path d="M-6,3H6V4A6,6 0 0 1 -6,4Z" fill="${GI}"/>`:''}</g>`;
+const sun=(x,y,s,n)=>`<g transform="translate(${x},${y}) scale(${s})"><circle r="4.2" fill="${n===3?GI:'#fff'}" stroke="${GI}" stroke-width="1.3"/>${n===2?`<path d="M-4.2,0A4.2,4.2 0 0 0 4.2,0Z" fill="${GI}"/>`:''}${[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M-1.3,-6.2L0,${n===3?-12:-9.4}L1.3,-6.2Z" fill="${GI}" opacity="${n===1?0:1}"/>`).join('')}${n===1?[0,45,90,135,180,225,270,315].map(a=>`<circle transform="rotate(${a})" cy="-7.6" r=".75" fill="${GI}"/>`).join(''):''}</g>`;
+/* Одна общая стрелка туда, где растению будет лучше: вправо влажнее, вверх солнечнее */
+const heading=off=>{const v=t=>Math.sign(off.find(q=>q[0]===t)?.[1]||0);return Math.atan2(v('drop'),v('sun'))*180/Math.PI;};
+const sign=off=>off.length?`<g transform="translate(28,-28)"><circle r="11.5" fill="#fff"/><path transform="rotate(${heading(off)})" d="M0,-8.5L6,-1H1.2V8H-1.2V-1H-6Z" fill="${GI}"/></g>`:'';
+
+/*LOGIC*/
+/* Солнце по рядам и влага по столбцам */
+const MAPS={spring:{rows:[3,3,2,2],cols:[1,2,3,3]},summer:{rows:[3,3,3,2],cols:[1,2,3,3]},winter:{rows:[3,2,2,2],cols:[1,2,2,3]}};
+const mapOf=round=>round<3?'spring':['winter','summer','spring'][(round-3)%3];
+const POOL=['caladium','alocasia','cactus','ficus','echeveria','croton','caladiumW'],FULL=16,SUNFROM=5,FIRST=['cactus','alocasia','ficus','caladium'];
+const FRIENDS=[['alocasia','caladium'],['alocasia','caladiumW'],['cactus','echeveria'],['ficus','croton'],['princess','caladium'],['ariocarpus','cactus'],['monstera','ficus'],['anthurium','caladiumW']];
+const friends=(a,b)=>FRIENDS.some(p=>p.includes(a)&&p.includes(b)&&a!==b);
+const adjacent=(a,b)=>Math.abs(a%4-b%4)+Math.abs((a>>2)-(b>>2))===1;
+let ROWS,COLS,SUN;
+const setMap=G=>{({rows:ROWS,cols:COLS}=MAPS[mapOf(G.round)]);SUN=G.round>1||G.came>=SUNFROM;return G;};
+const misfit=(k,i)=>{const p=PLANTS[k],dh=gap(p.h,COLS[i%4]),dl=SUN?gap(p.l,ROWS[i>>2]):0;return [dh&&['drop',dh],dl&&['sun',dl]].filter(Boolean);};
+const hasPal=(cells,i)=>!cells[i].pal||cells.some((q,j)=>q&&q.k===cells[i].pal&&adjacent(i,j));
+const mood=(cells,i)=>!misfit(cells[i].k,i).length&&hasPal(cells,i)?'good':'bad';
+const greys=cells=>cells.map((c,i)=>c&&mood(cells,i)==='bad'?i:-1).filter(i=>i>=0);
+const swapped=(cells,a,b)=>{const n=[...cells];[n[a],n[b]]=[n[b],n[a]];return n;};
+const shuffle=(a,rnd)=>{const n=[...a];for(let i=n.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[n[i],n[j]]=[n[j],n[i]];}return n;};
+/* Сначала собирается готовый сад, потом его растения приходят по одному: решение есть всегда */
+function plan(round,rares,rnd){
+ const {rows,cols}=MAPS[mapOf(round)],suits=(k,i)=>!gap(PLANTS[k].l,rows[i>>2])&&!gap(PLANTS[k].h,cols[i%4]);
+ const all=[...Array(FULL).keys()],pool=round===1?POOL.filter(k=>k!=='caladiumW'):POOL,room=k=>all.filter(i=>suits(k,i)).length;
+ for(;;){
+  const bed=Array(FULL).fill(null),used={};
+  for(const k of rares){const i=shuffle(all.filter(i=>!bed[i]&&suits(k,i)),rnd)[0];if(i!==undefined)bed[i]=k;}
+  for(const i of shuffle(all,rnd)){if(bed[i])continue;const k=pool.filter(k=>suits(k,i)).sort((a,b)=>(used[a]||0)-(used[b]||0)+(rnd()-.5)*1.5)[0];bed[i]=k;used[k]=(used[k]||0)+1;}
+  let queue=bed.map((k,t)=>({k,t,at:-room(k)+rnd()*6})).sort((a,b)=>a.at-b.at).map(({k,t})=>({k,t}));
+  if(round===1){
+   const lead=FIRST.map(k=>queue.find(q=>q.k===k));if(lead.includes(undefined))continue;
+   queue=[...lead,...queue.filter(q=>!lead.includes(q))];
+  }else{
+   const need=round===2?3:4,can=queue.map((q,n)=>{const f=queue.slice(0,n).find(p=>friends(p.k,q.k)&&adjacent(p.t,q.t));return n>2&&f?{q,pal:f.k}:null;}).filter(Boolean);
+   if(can.length<need)continue;
+   shuffle(can,rnd).slice(0,need).forEach(({q,pal})=>{q.pal=pal;});
+  }
+  return queue;
+ }
+}
+function newGarden(round,keep,rnd){
+ const G={round,came:0,cells:Array(FULL).fill(null),queue:plan(round,keep.rares,rnd),album:keep.album,rares:keep.rares,over:false};
+ setMap(G);step(G,rnd);return G;
+}
+/* Когда цветут все, сад подрастает и приходит следующее растение */
+function step(G,rnd){
+ if(G.over||greys(G.cells).length)return [];
+ const ev=[];
+ G.cells.forEach((c,i)=>{if(!c)return;if(c.size<3){c.size++;ev.push({t:'grow',i});}if(!G.album.includes(c.k))G.album.push(c.k);});
+ if(G.came===FULL){
+  G.over=true;G.cells.forEach(c=>{c.size=3;});
+  const gift=RARE.find(k=>!G.rares.includes(k));if(gift){G.rares.push(gift);G.album.push(gift);G.gift=gift;}
+  return [...ev,{t:'win'}];
+ }
+ const c={...G.queue[G.came],size:2};G.came++;
+ const sunny=SUN;setMap(G);if(SUN&&!sunny)ev.push({t:'sun'});
+ const free=G.cells.map((q,i)=>q?-1:i).filter(i=>i>=0),wrong=free.filter(i=>{const n=[...G.cells];n[i]=c;return mood(n,i)==='bad';});
+ const from=wrong.length?wrong:free,i=G.round===1&&G.came===1?6:from[Math.floor(rnd()*from.length)];
+ G.cells[i]=c;G.fresh=i;ev.push({t:'new',i});return ev;
+}
+const canMove=(G,a,b)=>!G.over&&!!G.cells[a]&&a!==b;
+/* Подсказка: ход, после которого цветут все, или шаг к готовому саду */
+function hint(G){
+ const bad=greys(G.cells);if(!bad.length)return null;
+ const moves=cells=>cells.flatMap((c,a)=>c?cells.map((q,b)=>b!==a&&(!q||b>a)?[a,b]:null).filter(Boolean):[]);
+ const list=moves(G.cells),one=list.find(([a,b])=>!greys(swapped(G.cells,a,b)).length);if(one)return one;
+ for(const [a,b] of list){const n=swapped(G.cells,a,b);if(greys(n).length<=2&&moves(n).some(([x,y])=>!greys(swapped(n,x,y)).length))return [a,b];}
+ const off=G.cells.map((c,i)=>c&&c.t!==i?i:-1).filter(i=>i>=0),a=off.find(i=>bad.includes(i))??off[0];
+ return a===undefined?null:[a,G.cells[a].t];
+}
+/*END*/
+const SCALE={1:.34,2:.52,3:.7},SAVE='oranzhereya-sad';
+function load(){try{const g=JSON.parse(localStorage.getItem(SAVE));return g&&setMap(g);}catch{return null;}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(G));}catch{}}
+const scr=document.getElementById('screen'),fresh=()=>newGarden(1,{album:[],rares:[]},Math.random);
+let G=load()||fresh(),sel=null,ev=[],tip=null,book=false,news=null;
+const X=i=>62+(i%4)*83,Y=i=>170+Math.floor(i/4)*83;
+function strand(d,spikes=[],w=1.8){
+ const m=document.createElementNS('http://www.w3.org/2000/svg','path');m.setAttribute('d',d);
+ const L=m.getTotalLength(),at=t=>{const a=m.getPointAtLength(Math.max(0,t*L-1)),b=m.getPointAtLength(Math.min(L,t*L+1));return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI};};
+ const e=at(1),b=at(0);
+ return `<path d="${d}" fill="none" stroke="#14141c" stroke-width="${w}"/>${thorn(e.x,e.y,e.a+90,15,w*.6)}${thorn(b.x,b.y,b.a-90,15,w*.6)}${spikes.map(([t,side,l])=>{const q=at(t);return thorn(q.x,q.y,q.a+(side>0?0:180)+side*22,l,3.2);}).join('')}`;
+}
+const TOPVINE='<g filter="url(#web)" aria-hidden="true">'
+ +strand('M-10,14C0,58 20,86 72,89C112,91 144,89 172,82C204,75 236,64 234,46C232,28 204,30 206,49C208,70 236,86 268,93C290,97 306,96 326,84',[[.1,-1,12],[.21,1,10],[.33,-1,13],[.62,1,11],[.82,-1,12],[.92,1,11]],2.4)
+ +strand('M-10,52C14,92 62,100 108,90C150,80 172,98 206,84C240,70 246,40 226,33C202,26 186,48 196,68C206,88 244,92 262,82',[[.2,-1,11],[.36,1,10],[.9,1,10]])
+ +strand('M112,96C146,100 176,88 190,66C198,52 190,38 183,44C176,51 190,72 214,76C238,80 252,64 246,54')
+ +'</g>';
+const HALF=strand('M-14,640C40,602 96,568 158,566C200,565 228,588 215,609C205,625 180,619 184,600C187,585 202,578 214,582',[[.12,1,12],[.22,-1,13],[.33,1,14],[.45,-1,11]],2.4)
+ +strand('M-14,606C30,612 72,598 97,574C112,559 103,548 91,552C76,558 84,585 112,593C146,602 178,590 208,562',[[.14,-1,12],[.3,1,11]])
+ +strand('M58,628C36,604 50,583 70,589C94,597 118,620 150,618C178,616 192,597 197,574',[[.45,-1,11]])
+ +strand('M118,572C126,547 160,545 167,562C173,580 150,602 132,590C120,581 140,566 172,574');
+const BOTTOMVINE=`<g filter="url(#web)" aria-hidden="true" transform="translate(0,-83)">${HALF}<g transform="translate(390,0) scale(-1,1)">${HALF}</g></g>`;
+
+const CELL=83,calm=matchMedia('(prefers-reduced-motion:reduce)');
+const sprites=new Map();
+function look(k,state,size){
+ const key=[k,state,size].join('-'),done=sprites.get(key);
+ if(done)return done;
+ const body=PLANTS[k].draw(state,size);
+ if(done===undefined){sprites.set(key,null);bake(key,body);}
+ return `<g data-key="${key}">${body}</g>`;
+}
+function bake(key,body){
+ const px=Math.min(640,Math.ceil(150*Math.max(2,devicePixelRatio||1))),img=new Image();
+ img.onload=()=>{
+  const c=document.createElement('canvas');c.width=c.height=px;c.getContext('2d').drawImage(img,0,0,px,px);
+  c.toBlob(b=>{if(!b)return;
+   const pic=new Image(),url=URL.createObjectURL(b),html=`<image href="${url}" x="-100" y="-100" width="200" height="200"/>`;
+   pic.onload=()=>{sprites.set(key,html);scr.querySelectorAll(`[data-key="${key}"]`).forEach(g=>{g.innerHTML=html;});};pic.src=url;});
+ };
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="${px}" height="${px}"><defs>${document.getElementById('defs').innerHTML}</defs>${body}</svg>`);
+}
+/* Смещение растения от своей клетки: пружины по x, y и масштабу */
+const motion=new Map();let ticking=false,last=0;
+const moving=i=>{if(!motion.has(i))motion.set(i,{x:0,y:0,vx:0,vy:0,k:1,vk:0,tx:0,ty:0,tk:1});return motion.get(i);};
+const at=i=>{const m=motion.get(i);return `translate(${(X(i)+(m?.x||0)).toFixed(2)},${(Y(i)+(m?.y||0)).toFixed(2)}) scale(${(m?.k||1).toFixed(4)})`;};
+const place=i=>scr.querySelectorAll(`[data-p="${i}"],[data-m="${i}"]`).forEach(g=>g.setAttribute('transform',at(i)));
+function spring(m,p,v,t,dt,response,damping){const w=2*Math.PI/response;m[v]+=(-w*w*(m[p]-m[t])-2*damping*w*m[v])*dt;m[p]+=m[v]*dt;}
+function advance(sec){
+ for(const [i,m] of motion){
+  if(calm.matches){if(!m.held){m.x=m.tx;m.y=m.ty;}m.k=m.tk=1;m.vx=m.vy=m.vk=0;}
+  else for(let n=Math.max(1,Math.ceil(sec/.004)),dt=sec/n;n>0;n--){
+   if(!m.held){spring(m,'x','vx','tx',dt,.32,.78);spring(m,'y','vy','ty',dt,.32,.78);}
+   spring(m,'k','vk','tk',dt,.22,.75);
+  }
+  const still=!m.held&&Math.abs(m.x-m.tx)+Math.abs(m.y-m.ty)<.1&&Math.abs(m.vx)+Math.abs(m.vy)<2&&Math.abs(m.k-m.tk)<.002&&Math.abs(m.vk)<.02;
+  if(still){m.x=m.tx;m.y=m.ty;m.k=m.tk;m.vx=m.vy=m.vk=0;}
+  if(still&&!m.tx&&!m.ty&&m.tk===1)motion.delete(i);
+  place(i);
+ }
+}
+function tick(t){advance(Math.min(.032,Math.max(.001,(t-last)/1000)));last=t;ticking=motion.size>0;if(ticking)requestAnimationFrame(tick);}
+function wake(){if(!ticking){ticking=true;last=performance.now();requestAnimationFrame(tick);}}
+
+const onWhite=(x,y,r)=>`<g transform="translate(${x},${y})"><circle r="${r+3}" fill="#fff"/>${star(0,0,r)}</g>`;
+/* Кого растение хочет видеть рядом */
+const palSign=c=>`<g transform="translate(-26,-26)"><circle r="14" fill="#fff" stroke="#14141c" stroke-opacity=".25"/><g transform="scale(.17)">${look(c.pal,'good',3)}</g></g>`;
+function render(){
+ let o=star(35,46,11)+`<text x="52" y="54" font-size="22" fill="#14141c">${G.came-greys(G.cells).length}<tspan font-size="15"> из ${FULL}</tspan></text><text x="366" y="54" text-anchor="end" font-size="15" fill="#14141c">Сад ${G.round}</text>`;
+ o+=TOPVINE+BOTTOMVINE;
+ const plants=[],marks=[],has=(t,i)=>ev.some(e=>e.t===t&&e.i===i);
+ G.cells.forEach((c,i)=>{
+  const st=c&&mood(G.cells,i),off=c?misfit(c.k,i):[],reach=sel!==null&&canMove(G,sel,i);
+  const name=c?`${PLANTS[c.k].ru}, ${st==='good'?'цветёт':'не на своём месте'}. ${st==='good'?'':wants(c)}`:'Пустая клетка';
+  o+=`<g class="cell" data-i="${i}" tabindex="0" role="button" aria-label="${name}${reach?'. Сюда можно пересадить':''}" transform="translate(${X(i)},${Y(i)})"><rect class="tile" x="-38" y="-38" width="76" height="76" rx="10" fill="#fff" stroke="#14141c" stroke-width="${sel===i?.75:.5}" stroke-opacity="${sel===i?.4:.08}"/></g>`;
+  if(!c)return;
+  plants.push([c.size-(motion.get(i)?.top?9:0),`<g data-p="${i}" transform="${at(i)}"><g class="fx ${has('new',i)||has('grow',i)||has('bloom',i)?'pop':''}"><g data-look="${st}" transform="scale(${SCALE[c.size]*(sel===i?1.12:1)})">${look(c.k,st,c.size)}</g></g></g>`]);
+  let m='';
+  if(sel===null||sel===i)m=sign(off)+(c.pal&&!hasPal(G.cells,i)?palSign(c):'');
+  if(G.over&&i%2===(i>>2)%2)m+=star(26,-26,9,8,'#14141c','tw',-(i%5)*.5);
+  marks.push(`<g data-m="${i}" transform="${at(i)}">${m}</g>`);
+ });
+ if(sel===null)G.cells.forEach((c,i)=>{if(c?.pal)G.cells.forEach((q,j)=>{if(q&&q.k===c.pal&&adjacent(i,j))marks.push(`<g data-bond>${onWhite((X(i)+X(j))/2,(Y(i)+Y(j))/2,8)}</g>`);});});
+ o+=`<g pointer-events="none">${plants.sort((a,b)=>b[0]-a[0]).map(p=>p[1]).join('')}${marks.join('')}${sel!==null?aims(sel):''}</g>`;
+ o+='<g pointer-events="none" opacity=".4">'+COLS.map((n,c)=>`<g><title>${HUM[n]}</title>${drop(X(c),Y(0)-55,.92,n)}</g>`).join('')+(SUN?ROWS.map((n,w)=>`<g><title>${LIGHT[n]}</title><g class="fx ${ev.some(e=>e.t==='sun')?'pop':''}">${sun(369,Y(w*4),.9,n)}</g></g>`).join(''):'')+'</g>';
+ scr.innerHTML=o;
+}
+/* Звезда там, где это растение зацветёт */
+const aims=from=>`<g class="aims">${G.cells.map((q,n)=>n).filter(n=>canMove(G,from,n)&&mood(swapped(G.cells,from,n),n)==='good').map(n=>{
+ const here=tip&&tip[1]===n,x=X(n)+(G.cells[n]?25:0),y=Y(n)+(G.cells[n]?25:0);
+ return `<g data-aim="${n}"><g class="aim">${here?`<circle cx="${X(n)}" cy="${Y(n)}" r="33" fill="none" stroke="#14141c" stroke-width="1.2"/>`:''}${onWhite(x,y,here?12:8)}</g></g>`;}).join('')}${tip&&tip[0]===from&&mood(swapped(G.cells,...tip),tip[1])!=='good'?`<circle cx="${X(tip[1])}" cy="${Y(tip[1])}" r="33" fill="none" stroke="#14141c" stroke-width="1.2"/>`:''}</g>`;
+/* Кнопка как веточка: заострённые концы, у главной ещё и шипы */
+const LEAF='M-6,28C5,26 5,6 26,6H140C161,6 161,26 172,28C161,30 161,50 140,50H26C5,50 5,30 -6,28Z';
+const SPIKES=[[27,7,-26,14],[62,7,16,9],[103,7,-14,13],[139,7,28,11],[24,49,206,11],[56,49,164,13],[98,49,196,9],[136,49,152,14]].map(([x,y,a,l])=>thorn(x,y,a,l,3.4)).join('');
+const frame=cls=>`<svg viewBox="0 0 166 56" preserveAspectRatio="none" aria-hidden="true">${cls==='ghost'?`<path d="${LEAF}" fill="#fff" stroke="#14141c" stroke-opacity=".3" vector-effect="non-scaling-stroke"/>`:`<path d="${LEAF}" fill="#14141c"/>${SPIKES}`}</svg>`;
+const art=k=>`<svg class="art" viewBox="-72 -72 144 144" preserveAspectRatio="xMidYMid" aria-hidden="true">${PLANTS[k].draw('good')}</svg>`;
+const text=(title,...lines)=>`<div class="text"><h2>${title}</h2>${lines.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}</div>`;
+const trim=()=>document.querySelectorAll('#card .art').forEach(a=>{const b=a.getBBox();a.setAttribute('viewBox',[b.x,b.y,b.width,b.height].join(' '));if(!a.closest('.item'))a.style.width=Math.min(72,80*b.width/b.height)+'px';});
+const LOVES={h:{1:'сухую землю',2:'влажную землю',3:'очень влажную землю'},l:{1:'тень',2:'мягкий свет',3:'яркое солнце'}};
+const loves=k=>{const p=PLANTS[k],h=p.h[0]===p.h[1]?LOVES.h[p.h[0]]:'влажную землю',l=p.l[0]===p.l[1]?LOVES.l[p.l[0]]:p.l[0]===2?'солнце, яркое или мягкое':'тень или мягкий свет';return 'Любит '+h+(SUN?' и '+l:'');};
+const BESIDE={croton:'кротоном',caladium:'каладиумом',caladiumW:'белым каладиумом',alocasia:'алоказией',ficus:'фикусом',cactus:'кактусом',echeveria:'эхеверией',princess:'Розовой принцессой',ariocarpus:'ариокарпусом',monstera:'монстерой',anthurium:'антуриумом'};
+const wants=c=>loves(c.k)+(c.pal?`. Хочет стоять рядом с ${BESIDE[c.pal]}`:'');
+function card(){
+ const el=document.getElementById('card'),bad=greys(G.cells),btn=(a,label,cls='')=>`<button data-a="${a}" class="${cls}">${frame(cls)}<span>${label}</span></button>`;
+ const about=(i,...more)=>{const c=G.cells[i];return art(c.k)+text(PLANTS[c.k].ru,loves(c.k),c.pal&&'Хочет стоять рядом с '+BESIDE[c.pal],...more);};
+ let h='',acts='';
+ if(book){
+  const kinds=[...POOL,...RARE];
+  h=`<div class="shop"><h2>Гербарий: ${G.album.length} из ${kinds.length}</h2><div class="grid">${kinds.map(k=>{const own=G.album.includes(k);return `<div class="item" role="img" aria-label="${own?PLANTS[k].ru:'Ещё не найдено'}"><svg class="art" viewBox="-72 -72 144 144" aria-hidden="true"><g opacity="${own?1:.8}">${PLANTS[k].draw(own?'good':'dead',3)}</g></svg></div>`;}).join('')}</div></div>`;
+  acts=btn('close','Закрыть','ghost');
+ }else if(G.over){
+  h=(G.gift?art(G.gift):'')+text('Весь сад цветёт',G.gift&&`Подарок: ${PLANTS[G.gift].ru}. Появится в следующем саду`);
+  acts=btn('next','Следующий сад')+btn('book','Гербарий','ghost');
+ }else if(sel!==null)h=about(sel);
+ else if(!bad.length)h='';
+ else{
+  const i=bad.includes(G.fresh)?G.fresh:bad[0];
+  h=about(i,news);
+  if(SUN)acts=btn('hint','Подсказка','ghost');
+ }
+ el.innerHTML=h+(acts?`<div class="row">${acts}</div>`:'');trim();
+}
+function update(){render();card();save();}
+let timer=0;
+/* Пауза, чтобы увидеть цветущий сад до следующего растения */
+function carryOn(){
+ clearTimeout(timer);if(G.over||greys(G.cells).length)return;
+ timer=setTimeout(()=>{
+  if(drag){carryOn();return;}
+  if(greys(G.cells).length)return;
+  ev=step(G,Math.random);sel=tip=null;
+  news=ev.some(e=>e.t==='sun')?'Теперь важно и солнце: чем выше, тем его больше':null;
+  update();ev=[];carryOn();
+ },800);
+}
+function go(a,b){
+ if(!canMove(G,a,b))return false;
+ const dx=X(b)-X(a),dy=Y(b)-Y(a),A=moving(a),B=G.cells[b]?moving(b):null,was=new Set(greys(G.cells).map(i=>G.cells[i]));
+ motion.delete(a);motion.delete(b);
+ motion.set(b,{...A,x:A.x-dx,y:A.y-dy,tx:0,ty:0,tk:1,held:false,top:true});
+ if(B)motion.set(a,{...B,x:B.x+dx,y:B.y+dy,tx:0,ty:0,tk:1});
+ G.cells=swapped(G.cells,a,b);if(G.fresh===a)G.fresh=b;else if(G.fresh===b)G.fresh=a;
+ ev=G.cells.map((c,i)=>c&&was.has(c)&&mood(G.cells,i)==='good'?{t:'bloom',i}:null).filter(Boolean);
+ sel=tip=null;update();ev=[];wake();carryOn();return true;
+}
+function tap(i){
+ if(G.over)return;
+ book=false;
+ if(sel!==null&&sel!==i&&go(sel,i)){focus(i);return;}
+ tip=null;sel=G.cells[i]&&sel!==i?i:null;update();focus(i);
+}
+const focus=i=>document.querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true});
+let drag=null;
+const LIFT=1.12,SLOP=6,YIELD=22;
+/* За краем поля растение тянется, как на резинке */
+const soft=(v,min,max)=>{const lim=Math.max(min,Math.min(max,v)),a=Math.abs(v-lim);return lim+Math.sign(v-lim)*a*60*.55/(60+.55*a);};
+const under=(i,x,y)=>{const c=Math.round((X(i)+x-X(0))/CELL),w=Math.round((Y(i)+y-Y(0))/CELL),b=w*4+c;return c>=0&&c<4&&w>=0&&w<4&&canMove(G,i,b)?b:null;};
+/* Короткий смах от своей клетки отправляет к соседу, возврат назад не считается */
+const flick=(i,m)=>{const h=Math.abs(m.vx)>Math.abs(m.vy),v=h?m.vx:m.vy,p=h?m.x:m.y;return Math.abs(v)>250&&v*p>0?under(i,h?Math.sign(v)*CELL:0,h?0:Math.sign(v)*CELL):null;};
+const tile=i=>scr.querySelector(`.cell[data-i="${i}"] .tile`);
+function hover(d,b){
+ if(d.over===b)return;
+ if(d.over!=null&&motion.has(d.over)){const m=moving(d.over);m.tx=m.ty=0;m.tk=1;}
+ d.over=b;
+ if(b!==null&&G.cells[b]){const m=moving(b),dx=X(d.i)-X(b),dy=Y(d.i)-Y(b),far=Math.hypot(dx,dy);m.tx=dx/far*YIELD;m.ty=dy/far*YIELD;m.tk=.86;}
+ /* Весь сад сразу показывает, кто зацветёт и кто побледнеет */
+ const next=b===null?G.cells:swapped(G.cells,d.i,b);
+ G.cells.forEach((c,n)=>{if(!c)return;const st=mood(next,b===null?n:n===d.i?b:n===b?d.i:n),g=scr.querySelector(`[data-p="${n}"] [data-look]`);if(g&&g.dataset.look!==st){g.dataset.look=st;g.innerHTML=look(c.k,st,c.size);}});
+ for(const n of d.near){tile(n).setAttribute('stroke-opacity',n===b?.4:.08);scr.querySelector(`[data-aim="${n}"] .aim`)?.classList.toggle('on',n===b);}
+ if(b!==null)navigator.vibrate?.(6);
+ wake();
+}
+function lift(d){
+ d.live=true;book=false;tip=null;sel=d.i;card();sel=null;render();
+ const g=scr.querySelector(`[data-p="${d.i}"]`);g.parentNode.append(g);
+ d.near=G.cells.map((_,n)=>n).filter(n=>canMove(G,d.i,n));
+ scr.querySelectorAll('[data-m],[data-bond]').forEach(m=>m.style.opacity=0);g.parentNode.insertAdjacentHTML('beforeend',aims(d.i));
+ d.over=undefined;hover(d,null);
+}
+function release(i){const m=motion.get(i);if(m){m.held=false;m.tx=m.ty=0;m.tk=1;}wake();}
+scr.addEventListener('pointerdown',e=>{
+ if(G.over)return;
+ const g=e.target.closest('.cell');if(!g||drag||e.button)return;
+ const i=+g.dataset.i,c=G.cells[i],free=!!c;
+ drag={i,id:e.pointerId,x:e.clientX,y:e.clientY,unit:390/scr.getBoundingClientRect().width,free,live:false,over:null,near:[],trail:[]};
+ try{scr.setPointerCapture(e.pointerId);}catch{}
+ if(free){const m=moving(i);m.held=true;m.vx=m.vy=0;m.tk=LIFT;drag.bx=m.x;drag.by=m.y;wake();}
+});
+scr.addEventListener('pointermove',e=>{
+ const d=drag;if(!d||e.pointerId!==d.id)return;
+ const px=e.clientX-d.x,py=e.clientY-d.y;
+ if(!d.live){if(Math.hypot(px,py)<SLOP)return;if(!d.free){d.moved=true;return;}lift(d);}
+ const m=moving(d.i),x=d.bx+px*d.unit,y=d.by+py*d.unit;
+ m.x=soft(x,X(0)-X(d.i),X(3)-X(d.i));m.y=soft(y,Y(0)-Y(d.i),Y(15)-Y(d.i));place(d.i);
+ d.trail.push([e.timeStamp,m.x,m.y]);while(d.trail.length>2&&e.timeStamp-d.trail[0][0]>80)d.trail.shift();
+ hover(d,under(d.i,m.x,m.y));
+});
+scr.addEventListener('pointerup',e=>{
+ const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
+ if(!d.live){if(d.free)release(d.i);if(!d.moved)tap(d.i);return;}
+ const m=moving(d.i),a=d.trail[0],z=d.trail[d.trail.length-1],sec=z&&a?(z[0]-a[0])/1000:0,fresh=z&&e.timeStamp-z[0]<60;
+ if(sec>0&&fresh){const cap=v=>Math.max(-1600,Math.min(1600,v));m.vx=cap((z[1]-a[1])/sec);m.vy=cap((z[2]-a[2])/sec);}
+ const b=under(d.i,m.x,m.y)??flick(d.i,m);
+ if(d.over!==null&&d.over!==b)release(d.over);
+ if(b!==null&&go(d.i,b))return;
+ release(d.i);update();
+});
+scr.addEventListener('pointercancel',()=>{const d=drag;drag=null;if(!d)return;if(d.over!==null)release(d.over);release(d.i);update();});
+scr.addEventListener('keydown',e=>{const g=e.target.closest('.cell');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(+g.dataset.i);}});
+document.getElementById('card').addEventListener('click',e=>{
+ const a=e.target.closest('button')?.dataset.a;if(!a)return;
+ if(a==='book')book=true;else if(a==='close')book=false;
+ else if(a==='next'){G=newGarden(G.round+1,{album:G.album,rares:G.rares},Math.random);motion.clear();ev=[{t:'new',i:G.fresh}];news=mapOf(G.round)==='winter'?'Зима: солнца и влаги меньше':null;}
+ else if(a==='hint'){tip=hint(G);sel=tip?tip[0]:null;}
+ update();ev=[];carryOn();
+});
+document.getElementById('restart').addEventListener('click',()=>{G=fresh();sel=tip=news=null;book=false;ev=[];motion.clear();update();carryOn();});
+update();carryOn();
+</script>
+</body>
+</html>

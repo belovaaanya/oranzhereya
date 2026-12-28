@@ -9,5 +9,6 @@
 ## Что внутри
 
 - `oranzhereya-igra.html`: сама игра, весь код в одном файле.
+- `oranzhereya-sad.html`: новый вариант правил, сад растёт с одного растения, без дней и гибели.
 - `sostoyaniya-rasteniy.png` и `sostoyaniya-rasteniy.html`: лист для перерисовки, растения в четырёх состояниях.
 - `maket-oranzhereya*.html`: ранние макеты, для истории.
