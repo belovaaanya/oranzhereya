@@ -10,5 +10,6 @@
 
 - `oranzhereya-igra.html`: сама игра, весь код в одном файле.
 - `oranzhereya-sad.html`: новый вариант правил, сад растёт с одного растения, без дней и гибели.
+- `oranzhereya-pogoda.html`: вариант, где растения стоят на месте, а меняешь влагу рядов и свет столбцов.
 - `sostoyaniya-rasteniy.png` и `sostoyaniya-rasteniy.html`: лист для перерисовки, растения в четырёх состояниях.
 - `maket-oranzhereya*.html`: ранние макеты, для истории.
